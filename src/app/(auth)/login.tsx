@@ -22,15 +22,18 @@ const styles = StyleSheet.create({
   },
 });
 
-// TODO: POST to the student-scoped OTP endpoints once they exist.
-const sendCode = async (_identifier: string) => {
+// TODO: POST to the student-scoped auth endpoints once they exist.
+const sendCode = async (_email: string) => {
   // Intentionally UI-only until the student auth contract is defined.
 };
-const verifyCode = async (_identifier: string, _code: string) => {
+const verifyCode = async (_email: string, _code: string) => {
+  // Intentionally UI-only until the student auth contract is defined.
+};
+const signInWithStudentId = async (_studentId: string) => {
   // Intentionally UI-only until the student auth contract is defined.
 };
 
-/** Sign-in screen: brand header, welcome copy and the two-step OTP form. */
+/** Sign-in screen: brand header, welcome copy and the identity form. */
 export default function LoginScreen() {
   return (
     <View className="flex-1 bg-background">
@@ -67,7 +70,11 @@ export default function LoginScreen() {
             </View>
 
             <View className="mt-7">
-              <LoginForm sendCode={sendCode} verifyCode={verifyCode} />
+              <LoginForm
+                sendCode={sendCode}
+                verifyCode={verifyCode}
+                signInWithStudentId={signInWithStudentId}
+              />
             </View>
 
             <View className="mt-auto pt-6">

@@ -1,5 +1,9 @@
 import { useEffect, useState } from "react";
 import { Pressable, Text, View } from "react-native";
+import {
+  IdentityTabs,
+  type IdentityMethod,
+} from "@/components/auth/identity-tabs";
 import { Button } from "@/components/ui/button";
 import { OtpInput } from "@/components/ui/otp-input";
 import { TextField } from "@/components/ui/text-field";
@@ -8,30 +12,43 @@ import { floatingShadow } from "@/theme/shadows";
 
 const OTP_LENGTH = 6;
 const RESEND_SECONDS = 30;
+// Client-side check only; the server remains the source of truth.
+const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 type Step = "identifier" | "otp";
-type FieldErrors = { identifier?: string; code?: string };
+type FieldErrors = { email?: string; studentId?: string; code?: string };
 type Notice = { kind: "error" | "info"; message: string };
 
 type LoginFormProps = {
-  /** Replace these stubs with the student-scoped OTP endpoints when ready. */
-  sendCode: (identifier: string) => Promise<void>;
-  verifyCode: (identifier: string, code: string) => Promise<void>;
+  /** Replace these stubs with student-scoped auth calls when ready. */
+  sendCode: (email: string) => Promise<void>;
+  verifyCode: (email: string, code: string) => Promise<void>;
+  signInWithStudentId: (studentId: string) => Promise<void>;
 };
 
 /**
- * Two-step sign-in: student identifier, then a 6-digit one-time code.
- * Owns only local UI state; auth calls stay injectable from the screen.
+ * Sign-in form with two identity methods. Only email can receive an OTP, so
+ * the code step is unreachable from the Student ID tab.
  */
-export function LoginForm({ sendCode, verifyCode }: LoginFormProps) {
+export function LoginForm({
+  sendCode,
+  verifyCode,
+  signInWithStudentId,
+}: LoginFormProps) {
+  const [method, setMethod] = useState<IdentityMethod>("email");
   const [step, setStep] = useState<Step>("identifier");
-  const [identifier, setIdentifier] = useState("");
+  const [email, setEmail] = useState("");
+  const [studentId, setStudentId] = useState("");
   const [code, setCode] = useState("");
   const [errors, setErrors] = useState<FieldErrors>({});
   const [notice, setNotice] = useState<Notice | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [secondsLeft, setSecondsLeft] = useState(0);
-  const isOtpStep = step === "otp";
+
+  // OTP belongs to email only; switching methods always returns to one field.
+  const isOtpStep = method === "email" && step === "otp";
+  const buttonLabel =
+    isOtpStep || method === "studentId" ? loginText.signIn : loginText.sendCode;
 
   // One timeout per tick keeps the resend countdown easy to clean up.
   useEffect(() => {
@@ -41,8 +58,13 @@ export function LoginForm({ sendCode, verifyCode }: LoginFormProps) {
   }, [secondsLeft]);
 
   const handleSendCode = async () => {
-    if (!identifier.trim()) {
-      setErrors({ identifier: loginText.errors.identifierRequired });
+    const value = email.trim();
+    if (!value) {
+      setErrors({ email: loginText.errors.emailRequired });
+      return;
+    }
+    if (!EMAIL_PATTERN.test(value)) {
+      setErrors({ email: loginText.errors.emailInvalid });
       return;
     }
 
@@ -50,11 +72,30 @@ export function LoginForm({ sendCode, verifyCode }: LoginFormProps) {
     setNotice(null);
     setIsSubmitting(true);
     try {
-      await sendCode(identifier.trim());
+      await sendCode(value);
       setStep("otp");
       setSecondsLeft(RESEND_SECONDS);
     } catch {
       setNotice({ kind: "error", message: loginText.errors.sendFailed });
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
+  const handleStudentIdSignIn = async () => {
+    const value = studentId.trim();
+    if (!value) {
+      setErrors({ studentId: loginText.errors.studentIdRequired });
+      return;
+    }
+
+    setErrors({});
+    setNotice(null);
+    setIsSubmitting(true);
+    try {
+      await signInWithStudentId(value);
+    } catch {
+      setNotice({ kind: "error", message: loginText.errors.signInFailed });
     } finally {
       setIsSubmitting(false);
     }
@@ -70,7 +111,7 @@ export function LoginForm({ sendCode, verifyCode }: LoginFormProps) {
     setNotice(null);
     setIsSubmitting(true);
     try {
-      await verifyCode(identifier.trim(), code);
+      await verifyCode(email.trim(), code);
     } catch {
       setNotice({ kind: "error", message: loginText.errors.verifyFailed });
     } finally {
@@ -86,7 +127,7 @@ export function LoginForm({ sendCode, verifyCode }: LoginFormProps) {
     setNotice(null);
     setIsSubmitting(true);
     try {
-      await sendCode(identifier.trim());
+      await sendCode(email.trim());
       setNotice({ kind: "info", message: loginText.codeSent });
       setSecondsLeft(RESEND_SECONDS);
     } catch {
@@ -96,7 +137,10 @@ export function LoginForm({ sendCode, verifyCode }: LoginFormProps) {
     }
   };
 
-  const handleChangeIdentifier = () => {
+  // Switching tabs clears the code and any stale state from the other method.
+  const handleChangeMethod = (next: IdentityMethod) => {
+    if (next === method) return;
+    setMethod(next);
     setStep("identifier");
     setCode("");
     setErrors({});
@@ -104,19 +148,45 @@ export function LoginForm({ sendCode, verifyCode }: LoginFormProps) {
     setSecondsLeft(0);
   };
 
+  const handleChangeEmail = () => {
+    setStep("identifier");
+    setCode("");
+    setErrors({});
+    setNotice(null);
+    setSecondsLeft(0);
+  };
+
+  const handleSubmit = () => {
+    if (isOtpStep) void handleVerify();
+    else if (method === "email") void handleSendCode();
+    else void handleStudentIdSignIn();
+  };
+
   return (
     <View
       className="w-full max-w-[440px] self-center rounded-3xl border border-border bg-card p-5"
       style={floatingShadow}
     >
+      <IdentityTabs
+        value={method}
+        onChange={handleChangeMethod}
+        disabled={isSubmitting}
+      />
+
       {/* Short step copy keeps context without crowding the form. */}
       <Text className="text-[18px] font-bold tracking-[-0.3px] text-foreground">
-        {isOtpStep ? loginText.otpTitle : loginText.identifierTitle}
+        {isOtpStep
+          ? loginText.otpTitle
+          : method === "email"
+            ? loginText.emailTitle
+            : loginText.studentIdTitle}
       </Text>
       <Text className="mb-4 mt-1 text-[12px] leading-[17px] text-muted-foreground">
         {isOtpStep
-          ? loginText.otpDescription(identifier.trim())
-          : loginText.identifierDescription}
+          ? loginText.otpDescription(email.trim())
+          : method === "email"
+            ? loginText.emailDescription
+            : loginText.studentIdDescription}
       </Text>
 
       {isOtpStep ? (
@@ -136,7 +206,7 @@ export function LoginForm({ sendCode, verifyCode }: LoginFormProps) {
               accessibilityRole="button"
               hitSlop={8}
               disabled={isSubmitting}
-              onPress={handleChangeIdentifier}
+              onPress={handleChangeEmail}
             >
               <Text className="text-[12px] font-semibold text-muted-foreground">
                 {loginText.changeIdentifier}
@@ -158,21 +228,38 @@ export function LoginForm({ sendCode, verifyCode }: LoginFormProps) {
             </Pressable>
           </View>
         </>
-      ) : (
+      ) : method === "email" ? (
         <TextField
-          label={loginText.identifierLabel}
-          placeholder={loginText.identifierPlaceholder}
-          value={identifier}
+          label={loginText.emailLabel}
+          placeholder={loginText.emailPlaceholder}
+          value={email}
           onChangeText={(text) => {
-            setIdentifier(text);
+            setEmail(text);
             setErrors({});
           }}
-          error={errors.identifier}
+          error={errors.email}
+          keyboardType="email-address"
+          autoCapitalize="none"
+          autoComplete="email"
+          textContentType="emailAddress"
+          returnKeyType="send"
+          onSubmitEditing={handleSubmit}
+        />
+      ) : (
+        <TextField
+          label={loginText.studentIdLabel}
+          placeholder={loginText.studentIdPlaceholder}
+          value={studentId}
+          onChangeText={(text) => {
+            setStudentId(text);
+            setErrors({});
+          }}
+          error={errors.studentId}
           autoCapitalize="none"
           autoComplete="username"
           textContentType="username"
-          returnKeyType="send"
-          onSubmitEditing={() => void handleSendCode()}
+          returnKeyType="go"
+          onSubmitEditing={handleSubmit}
         />
       )}
 
@@ -194,10 +281,10 @@ export function LoginForm({ sendCode, verifyCode }: LoginFormProps) {
 
       <View className="mt-5">
         <Button
-          label={isOtpStep ? loginText.verify : loginText.sendCode}
+          label={buttonLabel}
           loading={isSubmitting}
           accessibilityHint={isOtpStep ? loginText.verifyHint : undefined}
-          onPress={() => void (isOtpStep ? handleVerify() : handleSendCode())}
+          onPress={handleSubmit}
         />
       </View>
     </View>

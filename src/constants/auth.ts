@@ -7,17 +7,27 @@ export const loginText = {
   heading: "Welcome back",
   description: "Sign in to your student portal.",
 
-  identifierTitle: "Enter your details",
-  identifierDescription: "We'll email you a one-time code.",
-  identifierLabel: "Student ID or email",
-  identifierPlaceholder: "you@example.com",
+  tabs: {
+    email: "Email",
+    studentId: "Student ID",
+  },
+
+  emailTitle: "Enter your email",
+  emailDescription: "We'll email you a one-time code.",
+  emailLabel: "Email address",
+  emailPlaceholder: "you@example.com",
+
+  studentIdTitle: "Enter your Student ID",
+  studentIdDescription: "Use the ID from your student card.",
+  studentIdLabel: "Student ID",
+  studentIdPlaceholder: "e.g. 2024-00123",
 
   otpTitle: "Enter the code",
-  otpDescription: (identifier: string) => `Sent to ${identifier}.`,
+  otpDescription: (email: string) => `Sent to ${email}.`,
   otpLabel: "One-time code",
 
   sendCode: "Send code",
-  verify: "Sign in",
+  signIn: "Sign in",
   verifyHint: "Verify your code and sign in",
   changeIdentifier: "Change",
   resendCode: "Resend code",
@@ -27,9 +37,12 @@ export const loginText = {
   footer: "Student access only",
 
   errors: {
-    identifierRequired: "Enter your student ID or email.",
+    emailRequired: "Enter your email address.",
+    emailInvalid: "Enter a valid email address.",
+    studentIdRequired: "Enter your student ID.",
     codeRequired: "Enter the 6-digit code.",
     sendFailed: "Couldn't send code. Try again.",
+    signInFailed: "Couldn't sign in. Try again.",
     verifyFailed: "Invalid code. Try again.",
   },
 } as const;
