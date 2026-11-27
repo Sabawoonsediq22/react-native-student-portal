@@ -9,6 +9,8 @@ export const colorTokenNames = [
   "border",
   "primary",
   "on-primary",
+  "primary-soft",
+  "primary-muted",
   "secondary",
   "muted",
   "muted-foreground",
@@ -28,3 +30,12 @@ export type ThemeMode = "light" | "dark";
 
 /** Font family configured in global.css; load its font asset before using it. */
 export const fontFamilyName = "Inter" as const;
+
+/**
+ * Raw brand values for React Native APIs that cannot read CSS tokens
+ * (shadow colors, spinners, status bar). Keep in sync with global.css.
+ */
+export const brandColors = {
+  primary: "#039FA8",
+  onPrimary: "#FFFFFF",
+} as const;

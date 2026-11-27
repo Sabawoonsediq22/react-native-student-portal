@@ -1,186 +1,171 @@
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import {
   ActivityIndicator,
-  FlatList,
+  Animated,
   Image,
-  NativeScrollEvent,
-  NativeSyntheticEvent,
   Pressable,
-  StatusBar,
   Text,
-  useWindowDimensions,
   View,
+  useWindowDimensions,
+  type FlatList,
+  type ListRenderItemInfo,
+  type NativeScrollEvent,
+  type NativeSyntheticEvent,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import AsyncStorage from "@react-native-async-storage/async-storage";
-import { useRouter } from "expo-router";
+import { StatusBar } from "expo-status-bar";
+import { Button } from "@/components/ui/button";
+import { OnboardingHeader } from "@/components/onboarding/onboarding-header";
+import { OnboardingProgress } from "@/components/onboarding/onboarding-progress";
+import { OnboardingSlide } from "@/components/onboarding/onboarding-slide";
 import { images } from "@/constants/images";
 import {
-  onboardingCompletionKey,
-  onboardingCompletionValue,
   onboardingPages,
   onboardingText,
+  type OnboardingPage,
 } from "@/constants/onboarding";
+import { useOnboardingGate } from "@/hooks/use-onboarding-gate";
 
-export default function Index() {
-  const router = useRouter();
+const TOTAL_PAGES = onboardingPages.length;
+
+export default function OnboardingScreen() {
   const { width, height } = useWindowDimensions();
-  const listRef = useRef<FlatList<(typeof onboardingPages)[number]>>(null);
-  const [ready, setReady] = useState(false);
+  const { ready, isSaving, completeOnboarding } = useOnboardingGate();
+  const listRef = useRef<FlatList<OnboardingPage>>(null);
+  const scrollX = useRef(new Animated.Value(0)).current;
   const [pageIndex, setPageIndex] = useState(0);
-  const [saving, setSaving] = useState(false);
+  const [listHeight, setListHeight] = useState(0);
 
-  useEffect(() => {
-    let active = true;
-    AsyncStorage.getItem(onboardingCompletionKey)
-      .then((value) => {
-        if (!active) return;
-        if (value === onboardingCompletionValue) router.replace("/(auth)/login");
-        else setReady(true);
-      })
-      .catch(() => {
-        if (active) setReady(true);
-      });
-    return () => {
-      active = false;
-    };
-  }, [router]);
-
-  const finishOnboarding = async () => {
-    if (saving) return;
-    setSaving(true);
-    try {
-      await AsyncStorage.setItem(onboardingCompletionKey, onboardingCompletionValue);
-      router.replace("/(auth)/login");
-    } catch {
-      setSaving(false);
-    }
-  };
-
-  const onScroll = (event: NativeSyntheticEvent<NativeScrollEvent>) => {
-    const nextIndex = Math.round(event.nativeEvent.contentOffset.x / width);
-    if (nextIndex !== pageIndex) setPageIndex(nextIndex);
-  };
+  const isLastPage = pageIndex === TOTAL_PAGES - 1;
+  const buttonLabel = isSaving
+    ? onboardingText.saving
+    : isLastPage
+      ? onboardingText.begin
+      : onboardingText.next;
 
   const goNext = () => {
-    if (pageIndex === onboardingPages.length - 1) {
-      void finishOnboarding();
+    if (isLastPage) {
+      void completeOnboarding();
       return;
     }
+
     const nextIndex = pageIndex + 1;
     listRef.current?.scrollToIndex({ index: nextIndex, animated: true });
     setPageIndex(nextIndex);
   };
 
+  const onMomentumScrollEnd = (event: NativeSyntheticEvent<NativeScrollEvent>) => {
+    const nextIndex = Math.round(event.nativeEvent.contentOffset.x / width);
+    if (nextIndex !== pageIndex) setPageIndex(nextIndex);
+  };
+
+  const signIn = () => {
+    // Signing in means onboarding is done, so remember it as well.
+    if (isSaving) return;
+    void completeOnboarding();
+  };
+
+  const renderItem = ({ item, index }: ListRenderItemInfo<OnboardingPage>) => (
+    <OnboardingSlide
+      page={item}
+      index={index}
+      width={width}
+      height={listHeight}
+      compact={height < 720}
+      scrollX={scrollX}
+    />
+  );
+
   if (!ready) {
     return (
       <View className="flex-1 items-center justify-center bg-background">
-        <StatusBar barStyle="dark-content" />
+        <StatusBar style="dark" />
+        <Image
+          source={images.schoolLogo}
+          style={{ width: 56, height: 56 }}
+          className="mb-4 rounded-full"
+          resizeMode="cover"
+        />
         <ActivityIndicator />
       </View>
     );
   }
 
-  const compact = height < 700;
-
   return (
     <View className="flex-1 bg-background">
-      <SafeAreaView style={{ flex: 1 }}>
-        <StatusBar barStyle="dark-content" />
-        <FlatList
-          className="flex-1"
+      <StatusBar style="dark" />
+
+      {/* Soft ambient brand shapes behind the content */}
+      <View pointerEvents="none" className="absolute inset-0">
+        <View className="absolute -right-24 -top-24 h-72 w-72 rounded-full bg-primary-soft opacity-70" />
+        <View className="absolute -left-28 bottom-16 h-64 w-64 rounded-full bg-primary-soft opacity-40" />
+      </View>
+
+      <SafeAreaView style={{ flex: 1 }} edges={["top", "bottom"]}>
+        <OnboardingHeader
+          showSkip={!isLastPage}
+          skipDisabled={isSaving}
+          onSkip={() => void completeOnboarding()}
+        />
+
+        <Animated.FlatList
           ref={listRef}
-          data={onboardingPages as unknown as (typeof onboardingPages)[number][]}
+          style={{ flex: 1 }}
+          onLayout={(event) => setListHeight(event.nativeEvent.layout.height)}
+          data={onboardingPages}
           horizontal
           pagingEnabled
           bounces={false}
+          overScrollMode="never"
           showsHorizontalScrollIndicator={false}
-          keyExtractor={(item) => item.title}
-          onMomentumScrollEnd={onScroll}
+          keyExtractor={(item) => item.key}
+          renderItem={renderItem}
           getItemLayout={(_, index) => ({ length: width, offset: width * index, index })}
-          renderItem={({ item, index }) => (
-            <View className="flex-1 px-7 py-2" style={{ width }}>
-              <View className={compact ? "flex-1 pt-3 pb-2" : "flex-1 pt-5 pb-3"}>
-                <View className="min-h-[38px] flex-row items-center justify-between">
-                  <View className="flex-row items-center gap-2">
-                    <Image
-                      source={images.schoolLogo}
-                      className="h-[30px] w-[30px] rounded-full"
-                      resizeMode="cover"
-                    />
-                    <Text className="text-[15px] font-bold tracking-[-0.3px] text-foreground">
-                      {onboardingText.brandName}
-                    </Text>
-                  </View>
-                  <Pressable
-                    accessibilityRole="button"
-                    accessibilityLabel={onboardingText.skipAccessibilityLabel}
-                    hitSlop={12}
-                    onPress={() => void finishOnboarding()}
-                    disabled={saving}
-                  >
-                    <Text className="p-2 text-[10px] font-bold tracking-[0.35px] text-foreground">
-                      {onboardingText.skip}
-                    </Text>
-                  </Pressable>
-                </View>
-
-                <View className="mt-5 items-center gap-2">
-                  <Text className="text-center text-[22px] font-bold leading-7 tracking-[-0.5px] text-foreground">
-                    {item.title}
-                  </Text>
-                  <Text className="max-w-[300px] text-center text-[13px] leading-[19px] text-muted-foreground">
-                    {item.description}
-                  </Text>
-                </View>
-
-                <Image
-                  source={item.image}
-                  className={
-                    compact
-                      ? "my-0.5 min-h-[120px] w-full flex-1"
-                      : "my-2 min-h-[150px] w-full flex-1"
-                  }
-                  resizeMode="contain"
-                  accessibilityLabel={onboardingText.illustrationAccessibilityLabel(item.title)}
-                />
-
-                <View
-                  className="flex-row items-center justify-center gap-[7px] py-2.5"
-                  accessibilityLabel={onboardingText.pageAccessibilityLabel(
-                    index + 1,
-                    onboardingPages.length,
-                  )}
-                >
-                  {onboardingPages.map((page, dotIndex) => (
-                    <View
-                      key={page.title}
-                      className={`h-[7px] w-[7px] rounded-full ${
-                        dotIndex === pageIndex ? "bg-primary" : "bg-border"
-                      }`}
-                    />
-                  ))}
-                </View>
-
-                <Pressable
-                  accessibilityRole="button"
-                  onPress={goNext}
-                  disabled={saving}
-                  className="mt-4 min-h-[52px] w-full items-center justify-center rounded-xl bg-primary px-6 py-3"
-                  style={({ pressed }) => ({ opacity: pressed ? 0.84 : 1 })}
-                >
-                  <Text className="text-[15px] font-bold text-on-primary">
-                    {saving
-                      ? onboardingText.saving
-                      : index === onboardingPages.length - 1
-                        ? onboardingText.begin
-                        : onboardingText.next}
-                  </Text>
-                </Pressable>
-              </View>
-            </View>
+          initialNumToRender={TOTAL_PAGES}
+          windowSize={TOTAL_PAGES}
+          onScroll={Animated.event(
+            [{ nativeEvent: { contentOffset: { x: scrollX } } }],
+            { useNativeDriver: true },
           )}
+          onMomentumScrollEnd={onMomentumScrollEnd}
+          scrollEventThrottle={16}
         />
+
+        <View className="w-full max-w-[520px] self-center px-6 pb-2 pt-5">
+          <OnboardingProgress activeIndex={pageIndex} total={TOTAL_PAGES} />
+
+          <View className="mt-5">
+            <Button
+              label={buttonLabel}
+              loading={isSaving}
+              onPress={goNext}
+              accessibilityHint={
+                isLastPage ? "Open the sign in screen" : "Go to the next onboarding step"
+              }
+            />
+          </View>
+
+          {/* Height is reserved so the primary button never shifts between pages. */}
+          <View className="mt-4 h-6 items-center justify-center">
+            {isLastPage ? (
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel={onboardingText.signInAccessibilityLabel}
+                hitSlop={10}
+                disabled={isSaving}
+                onPress={signIn}
+                className="flex-row items-center gap-1"
+              >
+                <Text className="text-[12px] text-muted-foreground">
+                  {onboardingText.signInPrompt}
+                </Text>
+                <Text className="text-[12px] font-bold text-primary">
+                  {onboardingText.signInAction}
+                </Text>
+              </Pressable>
+            ) : null}
+          </View>
+        </View>
       </SafeAreaView>
     </View>
   );

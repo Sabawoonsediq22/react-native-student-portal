@@ -15,6 +15,8 @@
   --color-border: #e8e8e8;
   --color-primary: #039FA8;
   --color-on-primary: #ffffff;
+  --color-primary-soft: #e4f5f6;
+  --color-primary-muted: #bfe8ea;
   --color-secondary: #eff1f1;
   --color-muted: #ececef;
   --color-muted-foreground: #666666;
@@ -55,6 +57,8 @@
   --color-border: #2e2e2e;
   --color-primary: #12c9a6;
   --color-on-primary: #141414;
+  --color-primary-soft: #123537;
+  --color-primary-muted: #1d5a5d;
   --color-secondary: #34373d;
   --color-muted: #2c2f35;
   --color-muted-foreground: #a6a6a6;
