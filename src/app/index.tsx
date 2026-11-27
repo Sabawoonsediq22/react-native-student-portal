@@ -7,7 +7,6 @@ import {
   NativeSyntheticEvent,
   Pressable,
   StatusBar,
-  StyleSheet,
   Text,
   useWindowDimensions,
   View,
@@ -86,10 +85,10 @@ export default function Index() {
 
   return (
     <View className="flex-1 bg-background">
-      <SafeAreaView style={styles.safeArea}>
+      <SafeAreaView style={{ flex: 1 }}>
         <StatusBar barStyle="dark-content" />
-        <View style={styles.screen}>
         <FlatList
+          className="flex-1"
           ref={listRef}
           data={onboardingPages as unknown as (typeof onboardingPages)[number][]}
           horizontal
@@ -100,12 +99,16 @@ export default function Index() {
           onMomentumScrollEnd={onScroll}
           getItemLayout={(_, index) => ({ length: width, offset: width * index, index })}
           renderItem={({ item, index }) => (
-            <View style={[styles.page, { width }]}>
-              <View style={[styles.card, compact && styles.compactCard]}>
-                <View style={styles.topRow}>
-                  <View style={styles.brand}>
-                    <Image source={images.schoolLogo} style={styles.logo} resizeMode="cover" />
-                    <Text className="font-bold text-foreground" style={styles.brandName}>
+            <View className="flex-1 px-7 py-2" style={{ width }}>
+              <View className={compact ? "flex-1 pt-3 pb-2" : "flex-1 pt-5 pb-3"}>
+                <View className="min-h-[38px] flex-row items-center justify-between">
+                  <View className="flex-row items-center gap-2">
+                    <Image
+                      source={images.schoolLogo}
+                      className="h-[30px] w-[30px] rounded-full"
+                      resizeMode="cover"
+                    />
+                    <Text className="text-[15px] font-bold tracking-[-0.3px] text-foreground">
                       {onboardingText.brandName}
                     </Text>
                   </View>
@@ -116,30 +119,34 @@ export default function Index() {
                     onPress={() => void finishOnboarding()}
                     disabled={saving}
                   >
-                    <Text className="text-foreground" style={styles.skip}>
+                    <Text className="p-2 text-[10px] font-bold tracking-[0.35px] text-foreground">
                       {onboardingText.skip}
                     </Text>
                   </Pressable>
                 </View>
 
-                <View style={styles.intro}>
-                  <Text className="font-bold text-foreground" style={styles.title}>
+                <View className="mt-5 items-center gap-2">
+                  <Text className="text-center text-[22px] font-bold leading-7 tracking-[-0.5px] text-foreground">
                     {item.title}
                   </Text>
-                  <Text className="text-muted-foreground" style={styles.description}>
+                  <Text className="max-w-[300px] text-center text-[13px] leading-[19px] text-muted-foreground">
                     {item.description}
                   </Text>
                 </View>
 
                 <Image
                   source={item.image}
-                  style={[styles.illustration, compact && styles.compactIllustration]}
+                  className={
+                    compact
+                      ? "my-0.5 min-h-[120px] w-full flex-1"
+                      : "my-2 min-h-[150px] w-full flex-1"
+                  }
                   resizeMode="contain"
                   accessibilityLabel={onboardingText.illustrationAccessibilityLabel(item.title)}
                 />
 
                 <View
-                  style={styles.pagination}
+                  className="flex-row items-center justify-center gap-[7px] py-2.5"
                   accessibilityLabel={onboardingText.pageAccessibilityLabel(
                     index + 1,
                     onboardingPages.length,
@@ -148,8 +155,9 @@ export default function Index() {
                   {onboardingPages.map((page, dotIndex) => (
                     <View
                       key={page.title}
-                      className={dotIndex === pageIndex ? "bg-primary" : "bg-border"}
-                      style={styles.dot}
+                      className={`h-[7px] w-[7px] rounded-full ${
+                        dotIndex === pageIndex ? "bg-primary" : "bg-border"
+                      }`}
                     />
                   ))}
                 </View>
@@ -161,7 +169,7 @@ export default function Index() {
                   className="mt-4 min-h-[52px] w-full items-center justify-center rounded-xl bg-primary px-6 py-3"
                   style={({ pressed }) => ({ opacity: pressed ? 0.84 : 1 })}
                 >
-                  <Text className="font-bold text-on-primary" style={styles.buttonText}>
+                  <Text className="text-[15px] font-bold text-on-primary">
                     {saving
                       ? onboardingText.saving
                       : index === onboardingPages.length - 1
@@ -173,36 +181,7 @@ export default function Index() {
             </View>
           )}
         />
-        </View>
       </SafeAreaView>
     </View>
   );
 }
-
-const styles = StyleSheet.create({
-  safeArea: { flex: 1 },
-  screen: { flex: 1 },
-  page: { flex: 1, paddingHorizontal: 28, paddingVertical: 8 },
-  card: {
-    flex: 1,
-    width: "100%",
-    alignSelf: "center",
-    paddingHorizontal: 0,
-    paddingTop: 20,
-    paddingBottom: 14,
-  },
-  compactCard: { paddingTop: 12, paddingBottom: 10 },
-  topRow: { minHeight: 38, flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
-  brand: { flexDirection: "row", alignItems: "center", gap: 8 },
-  logo: { width: 30, height: 30, borderRadius: 15 },
-  brandName: { fontSize: 15, letterSpacing: -0.3 },
-  skip: { fontSize: 10, fontWeight: "700", letterSpacing: 0.35, padding: 8 },
-  intro: { alignItems: "center", marginTop: 20, gap: 9 },
-  title: { fontSize: 22, lineHeight: 28, textAlign: "center", letterSpacing: -0.5 },
-  description: { fontSize: 13, lineHeight: 19, textAlign: "center", maxWidth: 300 },
-  illustration: { width: "100%", flex: 1, minHeight: 150, marginVertical: 8 },
-  compactIllustration: { minHeight: 120, marginVertical: 2 },
-  pagination: { flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 7, paddingVertical: 10 },
-  dot: { width: 7, height: 7, borderRadius: 4 },
-  buttonText: { fontSize: 15 },
-});

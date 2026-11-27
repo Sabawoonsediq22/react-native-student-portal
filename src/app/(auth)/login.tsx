@@ -1,4 +1,4 @@
-import { Image, StyleSheet, Text, View } from "react-native";
+import { Image, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { images } from "@/constants/images";
 import { loginText } from "@/constants/auth";
@@ -6,16 +6,20 @@ import { loginText } from "@/constants/auth";
 export default function LoginScreen() {
   return (
     <View className="flex-1 bg-background">
-      <SafeAreaView style={styles.safeArea}>
-        <View style={styles.content}>
-          <Image source={images.schoolLogo} style={styles.logo} resizeMode="cover" />
-          <Text className="font-bold text-foreground" style={styles.brand}>
+      <SafeAreaView style={{ flex: 1 }}>
+        <View className="flex-1 items-center justify-center p-7">
+          <Image
+            source={images.schoolLogo}
+            className="mb-3 h-16 w-16 rounded-full"
+            resizeMode="cover"
+          />
+          <Text className="text-lg font-bold text-foreground">
             {loginText.brandName}
           </Text>
-          <Text className="font-bold text-foreground" style={styles.title}>
+          <Text className="mt-12 text-[26px] font-bold text-foreground">
             {loginText.heading}
           </Text>
-          <Text className="text-muted-foreground" style={styles.description}>
+          <Text className="mt-2.5 text-center text-[15px] text-muted-foreground">
             {loginText.description}
           </Text>
         </View>
@@ -23,12 +27,3 @@ export default function LoginScreen() {
     </View>
   );
 }
-
-const styles = StyleSheet.create({
-  safeArea: { flex: 1 },
-  content: { flex: 1, alignItems: "center", justifyContent: "center", padding: 28 },
-  logo: { width: 64, height: 64, borderRadius: 32, marginBottom: 12 },
-  brand: { fontSize: 18 },
-  title: { fontSize: 26, marginTop: 46 },
-  description: { fontSize: 15, textAlign: "center", marginTop: 10 },
-});
