@@ -18,9 +18,11 @@ export const loginText = {
   emailPlaceholder: "you@example.com",
 
   studentIdTitle: "Enter your Student ID",
-  studentIdDescription: "Use the ID from your student card.",
+  studentIdDescription: "Use your student ID and portal password.",
   studentIdLabel: "Student ID",
-  studentIdPlaceholder: "e.g. 2024-00123",
+  studentIdPlaceholder: "e.g. STU-000123",
+  passwordLabel: "Portal Password",
+  passwordPlaceholder: "Enter your password",
 
   otpTitle: "Enter the code",
   otpDescription: (email: string) => `Sent to ${email}.`,
@@ -40,6 +42,7 @@ export const loginText = {
     emailRequired: "Enter your email address.",
     emailInvalid: "Enter a valid email address.",
     studentIdRequired: "Enter your student ID.",
+    passwordRequired: "Enter your portal password.",
     codeRequired: "Enter the 6-digit code.",
     sendFailed: "Couldn't send code. Try again.",
     signInFailed: "Couldn't sign in. Try again.",

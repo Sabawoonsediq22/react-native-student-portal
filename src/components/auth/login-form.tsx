@@ -11,19 +11,24 @@ import { loginText } from "@/constants/auth";
 import { floatingShadow } from "@/theme/shadows";
 
 const OTP_LENGTH = 6;
-const RESEND_SECONDS = 30;
+// Matches RESEND_COOLDOWN_SECONDS on the web API.
+const RESEND_SECONDS = 60;
 // Client-side check only; the server remains the source of truth.
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 type Step = "identifier" | "otp";
-type FieldErrors = { email?: string; studentId?: string; code?: string };
+type FieldErrors = {
+  email?: string;
+  studentId?: string;
+  password?: string;
+  code?: string;
+};
 type Notice = { kind: "error" | "info"; message: string };
 
 type LoginFormProps = {
-  /** Replace these stubs with student-scoped auth calls when ready. */
   sendCode: (email: string) => Promise<void>;
   verifyCode: (email: string, code: string) => Promise<void>;
-  signInWithStudentId: (studentId: string) => Promise<void>;
+  signInWithStudentId: (studentId: string, password: string) => Promise<void>;
 };
 
 /**
@@ -39,6 +44,7 @@ export function LoginForm({
   const [step, setStep] = useState<Step>("identifier");
   const [email, setEmail] = useState("");
   const [studentId, setStudentId] = useState("");
+  const [password, setPassword] = useState("");
   const [code, setCode] = useState("");
   const [errors, setErrors] = useState<FieldErrors>({});
   const [notice, setNotice] = useState<Notice | null>(null);
@@ -84,8 +90,11 @@ export function LoginForm({
 
   const handleStudentIdSignIn = async () => {
     const value = studentId.trim();
-    if (!value) {
-      setErrors({ studentId: loginText.errors.studentIdRequired });
+    const nextErrors: FieldErrors = {};
+    if (!value) nextErrors.studentId = loginText.errors.studentIdRequired;
+    if (!password) nextErrors.password = loginText.errors.passwordRequired;
+    if (Object.keys(nextErrors).length > 0) {
+      setErrors(nextErrors);
       return;
     }
 
@@ -93,7 +102,7 @@ export function LoginForm({
     setNotice(null);
     setIsSubmitting(true);
     try {
-      await signInWithStudentId(value);
+      await signInWithStudentId(value, password);
     } catch {
       setNotice({ kind: "error", message: loginText.errors.signInFailed });
     } finally {
@@ -143,6 +152,7 @@ export function LoginForm({
     setMethod(next);
     setStep("identifier");
     setCode("");
+    setPassword("");
     setErrors({});
     setNotice(null);
     setSecondsLeft(0);
@@ -246,21 +256,38 @@ export function LoginForm({
           onSubmitEditing={handleSubmit}
         />
       ) : (
-        <TextField
-          label={loginText.studentIdLabel}
-          placeholder={loginText.studentIdPlaceholder}
-          value={studentId}
-          onChangeText={(text) => {
-            setStudentId(text);
-            setErrors({});
-          }}
-          error={errors.studentId}
-          autoCapitalize="none"
-          autoComplete="username"
-          textContentType="username"
-          returnKeyType="go"
-          onSubmitEditing={handleSubmit}
-        />
+        <View className="gap-4">
+          <TextField
+            label={loginText.studentIdLabel}
+            placeholder={loginText.studentIdPlaceholder}
+            value={studentId}
+            onChangeText={(text) => {
+              setStudentId(text);
+              setErrors({});
+            }}
+            error={errors.studentId}
+            autoCapitalize="none"
+            autoComplete="username"
+            textContentType="username"
+            returnKeyType="next"
+          />
+          <TextField
+            label={loginText.passwordLabel}
+            placeholder={loginText.passwordPlaceholder}
+            value={password}
+            onChangeText={(text) => {
+              setPassword(text);
+              setErrors({});
+            }}
+            error={errors.password}
+            secureTextEntry
+            autoCapitalize="none"
+            autoComplete="current-password"
+            textContentType="password"
+            returnKeyType="go"
+            onSubmitEditing={handleSubmit}
+          />
+        </View>
       )}
 
       {notice ? (

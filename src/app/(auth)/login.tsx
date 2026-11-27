@@ -1,4 +1,6 @@
+import { useCallback } from "react";
 import { StatusBar } from "expo-status-bar";
+import { useRouter } from "expo-router";
 import {
   KeyboardAvoidingView,
   Platform,
@@ -11,6 +13,13 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { BrandLockup } from "@/components/auth/brand-lockup";
 import { LoginForm } from "@/components/auth/login-form";
 import { loginText } from "@/constants/auth";
+import {
+  sendStudentCode as apiSendStudentCode,
+  signInWithPassword as apiSignInWithPassword,
+  verifyStudentCode as apiVerifyStudentCode,
+} from "@/lib/api";
+import { saveSession } from "@/lib/auth";
+import type { StudentSession } from "@/types";
 
 const styles = StyleSheet.create({
   keyboardView: { flex: 1 },
@@ -22,19 +31,37 @@ const styles = StyleSheet.create({
   },
 });
 
-// TODO: POST to the student-scoped auth endpoints once they exist.
-const sendCode = async (_email: string) => {
-  // Intentionally UI-only until the student auth contract is defined.
-};
-const verifyCode = async (_email: string, _code: string) => {
-  // Intentionally UI-only until the student auth contract is defined.
-};
-const signInWithStudentId = async (_studentId: string) => {
-  // Intentionally UI-only until the student auth contract is defined.
-};
-
 /** Sign-in screen: brand header, welcome copy and the identity form. */
 export default function LoginScreen() {
+  const router = useRouter();
+
+  // Persist the session before leaving the auth flow so data screens can read it.
+  const finishSignIn = useCallback(
+    async (session: StudentSession) => {
+      await saveSession(session);
+      router.replace("/home");
+    },
+    [router]
+  );
+
+  const sendCode = useCallback(async (email: string) => {
+    await apiSendStudentCode(email);
+  }, []);
+
+  const verifyCode = useCallback(
+    async (email: string, code: string) => {
+      await finishSignIn(await apiVerifyStudentCode(email, code));
+    },
+    [finishSignIn]
+  );
+
+  const signInWithStudentId = useCallback(
+    async (studentId: string, password: string) => {
+      await finishSignIn(await apiSignInWithPassword(studentId, password));
+    },
+    [finishSignIn]
+  );
+
   return (
     <View className="flex-1 bg-background">
       <StatusBar style="dark" />
