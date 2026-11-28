@@ -1,15 +1,9 @@
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "expo-router";
-import { getStudentMe, signOutStudent } from "@/lib/api";
+import { signOutStudent } from "@/lib/api";
 import { clearSession } from "@/lib/auth";
 
-/** The signed-in student's profile; the token comes from Secure Store. */
-export function useStudentMe() {
-  return useQuery({
-    queryKey: ["student", "me"],
-    queryFn: getStudentMe,
-  });
-}
+export { useStudentMe } from "@/hooks/use-student-data";
 
 export function useSignOut() {
   const router = useRouter();
@@ -21,7 +15,7 @@ export function useSignOut() {
       // Clear locally even when the network call fails.
       await clearSession();
       queryClient.clear();
-      router.replace("/(auth)/login");
+      router.replace("/login");
     },
   });
 }

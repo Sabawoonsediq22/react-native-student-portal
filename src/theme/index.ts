@@ -38,6 +38,15 @@ export const fontFamilyName = "Inter" as const;
 export const brandColors = {
   primary: "#039FA8",
   onPrimary: "#FFFFFF",
+  primarySoft: "#E4F5F6",
+  card: "#FFFFFF",
+  foreground: "#212121",
+  mutedForeground: "#666666",
+  border: "#E8E8E8",
+  success: "#178C42",
+  destructive: "#DA281B",
+  warning: "#FA5660",
+  info: "#1E6DEB",
   /** TextInput.placeholderTextColor cannot read a NativeWind token. */
   inputPlaceholder: "#949494",
 } as const;

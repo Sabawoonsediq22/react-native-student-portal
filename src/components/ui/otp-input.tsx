@@ -25,7 +25,7 @@ export function OtpInput({
   error,
   length = DEFAULT_LENGTH,
 }: OtpInputProps) {
-  const inputs = useRef<Array<TextInputInstance | null>>([]);
+  const inputs = useRef<(TextInputInstance | null)[]>([]);
   const digits = Array.from({ length }, (_, index) => value[index] ?? "");
   const borderClass = error ? "border-destructive" : "border-border";
 

@@ -47,5 +47,6 @@ export const loginText = {
     sendFailed: "Couldn't send code. Try again.",
     signInFailed: "Couldn't sign in. Try again.",
     verifyFailed: "Invalid code. Try again.",
+    networkFailed: "Can't reach the server. Check your connection.",
   },
 } as const;

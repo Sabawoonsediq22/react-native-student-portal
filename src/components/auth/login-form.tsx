@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { OtpInput } from "@/components/ui/otp-input";
 import { TextField } from "@/components/ui/text-field";
 import { loginText } from "@/constants/auth";
+import { ApiError } from "@/lib/api";
 import { floatingShadow } from "@/theme/shadows";
 
 const OTP_LENGTH = 6;
@@ -24,6 +25,22 @@ type FieldErrors = {
   code?: string;
 };
 type Notice = { kind: "error" | "info"; message: string };
+
+/** Show the server's reason when we have one, otherwise a useful fallback. */
+function errorMessage(error: unknown, fallback: string): string {
+  if (error instanceof ApiError) return error.message;
+  if (
+    error instanceof TypeError ||
+    (error instanceof Error && /network request failed/i.test(error.message))
+  ) {
+    return loginText.errors.networkFailed;
+  }
+  if (__DEV__) {
+    const detail = error instanceof Error ? error.message : String(error);
+    return `${fallback} (${detail})`;
+  }
+  return fallback;
+}
 
 type LoginFormProps = {
   sendCode: (email: string) => Promise<void>;
@@ -81,8 +98,11 @@ export function LoginForm({
       await sendCode(value);
       setStep("otp");
       setSecondsLeft(RESEND_SECONDS);
-    } catch {
-      setNotice({ kind: "error", message: loginText.errors.sendFailed });
+    } catch (error) {
+      setNotice({
+        kind: "error",
+        message: errorMessage(error, loginText.errors.sendFailed),
+      });
     } finally {
       setIsSubmitting(false);
     }
@@ -103,8 +123,11 @@ export function LoginForm({
     setIsSubmitting(true);
     try {
       await signInWithStudentId(value, password);
-    } catch {
-      setNotice({ kind: "error", message: loginText.errors.signInFailed });
+    } catch (error) {
+      setNotice({
+        kind: "error",
+        message: errorMessage(error, loginText.errors.signInFailed),
+      });
     } finally {
       setIsSubmitting(false);
     }
@@ -121,8 +144,11 @@ export function LoginForm({
     setIsSubmitting(true);
     try {
       await verifyCode(email.trim(), code);
-    } catch {
-      setNotice({ kind: "error", message: loginText.errors.verifyFailed });
+    } catch (error) {
+      setNotice({
+        kind: "error",
+        message: errorMessage(error, loginText.errors.verifyFailed),
+      });
     } finally {
       setIsSubmitting(false);
     }
@@ -139,8 +165,11 @@ export function LoginForm({
       await sendCode(email.trim());
       setNotice({ kind: "info", message: loginText.codeSent });
       setSecondsLeft(RESEND_SECONDS);
-    } catch {
-      setNotice({ kind: "error", message: loginText.errors.sendFailed });
+    } catch (error) {
+      setNotice({
+        kind: "error",
+        message: errorMessage(error, loginText.errors.sendFailed),
+      });
     } finally {
       setIsSubmitting(false);
     }

@@ -23,7 +23,7 @@ export function useOnboardingGate() {
       .then((value) => {
         if (!active) return;
         // Already onboarded: go straight to sign in.
-        if (value === onboardingCompletionValue) router.replace("/(auth)/login");
+        if (value === onboardingCompletionValue) router.replace("/login");
         else setReady(true);
       })
       // If storage fails, still show onboarding instead of blocking the app.
@@ -45,7 +45,7 @@ export function useOnboardingGate() {
     } catch {
       // Storage is a nice-to-have: never block the student from signing in.
     } finally {
-      router.replace("/(auth)/login");
+      router.replace("/login");
     }
   }, [isSaving, router]);
 

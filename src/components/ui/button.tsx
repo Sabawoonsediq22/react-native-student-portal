@@ -1,4 +1,4 @@
-import { useRef } from "react";
+import { useMemo } from "react";
 import {
   ActivityIndicator,
   Animated,
@@ -30,7 +30,7 @@ export function Button({
   disabled,
   accessibilityHint,
 }: ButtonProps) {
-  const scale = useRef(new Animated.Value(1)).current;
+  const scale = useMemo(() => new Animated.Value(1), []);
   const isDisabled = disabled || loading;
 
   const animateTo = (value: number) => {

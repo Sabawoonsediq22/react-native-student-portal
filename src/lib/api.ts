@@ -1,7 +1,12 @@
+import { ZodError } from "zod";
 import { getToken } from "@/lib/auth";
 import {
+  attendanceRowSchema,
   authResponseSchema,
   errorResponseSchema,
+  examHistoryItemSchema,
+  examResultSchema,
+  feeRowSchema,
   messageSchema,
   studentMeSchema,
 } from "@/lib/validation";
@@ -54,7 +59,26 @@ async function apiRequest<T>(
     );
   }
 
-  return schema.parse(data);
+  try {
+    return schema.parse(data);
+  } catch (error) {
+    if (error instanceof ZodError) {
+      throw new ApiError("Unexpected response from the server", 0);
+    }
+    throw error;
+  }
+}
+
+function withQuery(
+  path: string,
+  params: Record<string, string | undefined>
+): string {
+  const search = new URLSearchParams();
+  for (const [key, value] of Object.entries(params)) {
+    if (value) search.set(key, value);
+  }
+  const query = search.toString();
+  return query ? `${path}?${query}` : path;
 }
 
 /** Student ID + password — no OTP on this path. */
@@ -92,4 +116,40 @@ export function signOutStudent() {
 
 export function getStudentMe() {
   return apiRequest("/api/student/me", { auth: true }, studentMeSchema);
+}
+
+export function getStudentAttendance(range: {
+  from?: string;
+  to?: string;
+} = {}) {
+  return apiRequest(
+    withQuery("/api/student/attendance", range),
+    { auth: true },
+    attendanceRowSchema.array()
+  );
+}
+
+export function getStudentExams() {
+  return apiRequest(
+    "/api/student/exams",
+    { auth: true },
+    examHistoryItemSchema.array()
+  );
+}
+
+export function getStudentExamResult(examId: string) {
+  const encodedId = encodeURIComponent(examId);
+  return apiRequest(
+    `/api/student/exams/${encodedId}/result`,
+    { auth: true },
+    examResultSchema
+  );
+}
+
+export function getStudentFees() {
+  return apiRequest(
+    "/api/student/fees",
+    { auth: true },
+    feeRowSchema.array()
+  );
 }

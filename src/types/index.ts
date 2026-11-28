@@ -1,5 +1,11 @@
 import type { z } from "zod";
-import type { studentSchema } from "@/lib/validation";
+import type {
+  attendanceRowSchema,
+  examHistoryItemSchema,
+  examResultSchema,
+  feeRowSchema,
+  studentSchema,
+} from "@/lib/validation";
 
 export type Student = z.infer<typeof studentSchema>;
 
@@ -9,3 +15,13 @@ export type StudentSession = {
   expiresAt: string;
   student: Student;
 };
+
+export type AttendanceRow = z.infer<typeof attendanceRowSchema>;
+export type AttendanceStatus = AttendanceRow["status"];
+export type ExamHistoryItem = z.infer<typeof examHistoryItemSchema>;
+export type ExamResult = z.infer<typeof examResultSchema>;
+export type FeeRow = z.infer<typeof feeRowSchema>;
+
+export type ExamFilter = "upcoming" | "results" | "all";
+export type AttendanceRangeKey = "month" | "last30" | "all";
+export type FeeStatusFilter = "all" | "paid" | "pending";

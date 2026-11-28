@@ -4,7 +4,7 @@ import { floatingShadow } from "@/theme/shadows";
 
 export type IdentityMethod = "email" | "studentId";
 
-const TABS: Array<{ key: IdentityMethod; label: string }> = [
+const TABS: { key: IdentityMethod; label: string }[] = [
   { key: "email", label: loginText.tabs.email },
   { key: "studentId", label: loginText.tabs.studentId },
 ];

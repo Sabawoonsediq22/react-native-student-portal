@@ -35,3 +35,73 @@ export const studentMeSchema = z.object({
     })
   ),
 });
+
+const isoDateSchema = z.string().regex(/^\d{4}-\d{2}-\d{2}$/);
+
+export const attendanceStatusSchema = z.enum([
+  "present",
+  "absent",
+  "late",
+  "unknown",
+]);
+
+/** Unknown backend values are kept visible but never mislabelled. */
+export const attendanceRowSchema = z.object({
+  id: z.string(),
+  date: isoDateSchema,
+  status: z.string().transform(
+    (value): z.infer<typeof attendanceStatusSchema> =>
+      value === "present" || value === "absent" || value === "late"
+        ? value
+        : "unknown"
+  ),
+  className: z.string(),
+  recordedAt: z.string(),
+});
+
+export const examHistoryItemSchema = z.object({
+  examId: z.string(),
+  title: z.string(),
+  examType: z.string(),
+  program: z.string().nullable(),
+  term: z.string().nullable(),
+  examStatus: z.string(),
+  startDate: isoDateSchema,
+  endDate: isoDateSchema,
+  participantStatus: z.string(),
+  result: z
+    .object({
+      obtained: z.string(),
+      percent: z.string(),
+      grade: z.string().nullable(),
+      passed: z.boolean(),
+      totalSessions: z.number(),
+      absentSessions: z.number(),
+    })
+    .nullable(),
+});
+
+export const examResultSchema = z.object({
+  examId: z.string(),
+  examTitle: z.string(),
+  obtained: z.string(),
+  percent: z.string(),
+  grade: z.string().nullable(),
+  passed: z.boolean(),
+  totalSessions: z.number(),
+  absentSessions: z.number(),
+  publishedAt: z.string(),
+});
+
+/** Drizzle numeric columns arrive as decimal strings, never floats. */
+export const feeRowSchema = z.object({
+  id: z.string(),
+  classId: z.string(),
+  className: z.string(),
+  feeToBePaid: z.string(),
+  feePaid: z.string().nullable(),
+  discount: z.string(),
+  feeUnpaid: z.string().nullable(),
+  paymentDate: isoDateSchema.nullable(),
+  createdAt: z.string(),
+});
