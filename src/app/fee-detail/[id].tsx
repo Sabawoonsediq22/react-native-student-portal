@@ -111,7 +111,7 @@ export default function FeeDetailScreen() {
                   accessibilityLabel="Receipt with approval seal"
                 />
               ) : (
-                <IconChip name="wallet-outline" chipSize={88} size={38} />
+                <IconChip name="fees" chipSize={88} size={38} />
               )}
             </View>
           </Card>

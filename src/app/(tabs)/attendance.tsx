@@ -126,19 +126,19 @@ export default function AttendanceScreen() {
               <MetricTile
                 label="Present"
                 value={String(summary.present)}
-                icon="checkmark-circle"
+                icon="present"
                 color={brandColors.success}
               />
               <MetricTile
                 label="Absent"
                 value={String(summary.absent)}
-                icon="close-circle-outline"
+                icon="absent"
                 color={brandColors.destructive}
               />
               <MetricTile
                 label="Late"
                 value={String(summary.late)}
-                icon="time-outline"
+                icon="late"
                 color={brandColors.warning}
               />
             </View>
@@ -167,7 +167,7 @@ export default function AttendanceScreen() {
                             />
                           ) : (
                             <AppIcon
-                              name="remove-outline"
+                              name="empty"
                               size={16}
                               color={brandColors.mutedForeground}
                             />

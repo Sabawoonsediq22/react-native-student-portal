@@ -2,6 +2,7 @@ import { useCallback, useMemo } from "react";
 import { useRouter } from "expo-router";
 import { Image, Text, View } from "react-native";
 import { ActionTile } from "@/components/ui/action-tile";
+import type { IconName } from "@/components/ui/app-icon";
 import { Avatar } from "@/components/ui/avatar";
 import { Badge, type BadgeTone } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
@@ -44,7 +45,7 @@ type ActivityItem = {
   date: string;
   label: string;
   tone: BadgeTone;
-  icon: "checkmark-circle" | "close-circle-outline" | "time-outline" | "wallet-outline";
+  icon: IconName;
 };
 
 /** Signed-in student's daily command center. */
@@ -120,12 +121,12 @@ export default function HomeScreen() {
           tone: status.tone,
           icon:
             row.status === "present"
-              ? "checkmark-circle"
+              ? "present"
               : row.status === "absent"
-                ? "close-circle-outline"
+                ? "absent"
                 : row.status === "late"
-                  ? "time-outline"
-                  : "time-outline",
+                  ? "late"
+                  : "unknown",
         };
       });
 
@@ -141,7 +142,7 @@ export default function HomeScreen() {
         date: row.paymentDate as string,
         label: "Paid",
         tone: "success" as const,
-        icon: "wallet-outline" as const,
+        icon: "fees" as const,
       }));
 
     return [...attendanceItems, ...paymentItems]
@@ -252,13 +253,13 @@ export default function HomeScreen() {
                 <ActionTile
                   label="Attendance"
                   caption="Daily record"
-                  icon="calendar-outline"
+                  icon="calendar"
                   onPress={() => router.push("/attendance")}
                 />
                 <ActionTile
                   label="Exams"
                   caption="Dates & results"
-                  icon="document-text-outline"
+                  icon="exams"
                   onPress={() => router.push("/exams")}
                 />
               </View>
@@ -266,13 +267,13 @@ export default function HomeScreen() {
                 <ActionTile
                   label="Fees"
                   caption="Balance & paid"
-                  icon="wallet-outline"
+                  icon="fees"
                   onPress={() => router.push("/fees")}
                 />
                 <ActionTile
                   label="Profile"
                   caption="Your details"
-                  icon="person-circle-outline"
+                  icon="profile"
                   onPress={() => router.push("/profile")}
                 />
               </View>
@@ -313,7 +314,7 @@ export default function HomeScreen() {
                   </Card>
                 ) : (
                   <Card className="flex-row items-center gap-3">
-                    <IconChip name="calendar-outline" />
+                    <IconChip name="calendar" />
                     <Text className="flex-1 text-[13px] text-muted-foreground">
                       No upcoming exams right now.
                     </Text>
@@ -354,7 +355,7 @@ export default function HomeScreen() {
                         accessibilityLabel="Fee fully settled"
                       />
                     ) : (
-                      <IconChip name="wallet-outline" chipSize={56} size={26} />
+                      <IconChip name="fees" chipSize={56} size={26} />
                     )}
                   </View>
                 </Card>

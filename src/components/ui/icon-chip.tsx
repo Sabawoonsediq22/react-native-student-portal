@@ -9,7 +9,7 @@ type IconChipProps = {
   chipSize?: number;
 };
 
-/** Rounded tinted container for a semantic Ionicons glyph. */
+/** Rounded tinted container for a semantic Lucide glyph. */
 export function IconChip({
   name,
   size = 20,

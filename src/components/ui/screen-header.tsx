@@ -50,7 +50,7 @@ export function DetailHeader({ title, onBack }: DetailHeaderProps) {
         onPress={onBack}
         className="h-11 w-11 items-center justify-center rounded-full border border-border bg-card"
       >
-        <AppIcon name="arrow-back" size={20} />
+        <AppIcon name="back" size={20} />
       </Pressable>
       <Text className="text-[18px] font-bold text-foreground">{title}</Text>
     </View>

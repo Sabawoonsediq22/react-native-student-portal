@@ -24,7 +24,7 @@ export function SectionHeader({
           className="flex-row items-center gap-0.5"
         >
           <Text className="text-[12px] font-bold text-primary">{actionLabel}</Text>
-          <AppIcon name="chevron-forward" size={14} />
+          <AppIcon name="chevron-right" size={14} />
         </Pressable>
       ) : null}
     </View>

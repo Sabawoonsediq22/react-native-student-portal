@@ -25,13 +25,13 @@ export function attendanceStatusDisplay(status: AttendanceStatus): StatusDisplay
 export function attendanceStatusIcon(status: AttendanceStatus): IconName {
   switch (status) {
     case "present":
-      return "checkmark-circle";
+      return "present";
     case "absent":
-      return "close-circle-outline";
+      return "absent";
     case "late":
-      return "time-outline";
+      return "late";
     default:
-      return "help-circle-outline";
+      return "unknown";
   }
 }
 

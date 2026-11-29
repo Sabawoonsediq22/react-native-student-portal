@@ -1,3 +1,4 @@
+import "@/lib/asset-registry";
 import "../../global.css";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { Stack } from "expo-router";
