@@ -6,6 +6,8 @@ type ScreenHeaderProps = {
   eyebrow?: string;
   title: string;
   description?: string;
+  /** Optional trailing control, e.g. the notification bell. */
+  action?: ReactNode;
   children?: ReactNode;
 };
 
@@ -13,23 +15,29 @@ export function ScreenHeader({
   eyebrow,
   title,
   description,
+  action,
   children,
 }: ScreenHeaderProps) {
   return (
     <View className="mb-5">
-      {eyebrow ? (
-        <Text className="text-[10px] font-bold uppercase tracking-[1.2px] text-primary">
-          {eyebrow}
-        </Text>
-      ) : null}
-      <Text className="mt-1 text-[28px] font-extrabold leading-[34px] tracking-[-0.8px] text-foreground">
-        {title}
-      </Text>
-      {description ? (
-        <Text className="mt-1 text-[13px] leading-[20px] text-muted-foreground">
-          {description}
-        </Text>
-      ) : null}
+      <View className="flex-row items-start justify-between gap-3">
+        <View className="flex-1">
+          {eyebrow ? (
+            <Text className="text-[10px] font-bold uppercase tracking-[1.2px] text-primary">
+              {eyebrow}
+            </Text>
+          ) : null}
+          <Text className="mt-1 text-[28px] font-extrabold leading-[34px] tracking-[-0.8px] text-foreground">
+            {title}
+          </Text>
+          {description ? (
+            <Text className="mt-1 text-[13px] leading-[20px] text-muted-foreground">
+              {description}
+            </Text>
+          ) : null}
+        </View>
+        {action ? <View>{action}</View> : null}
+      </View>
       {children}
     </View>
   );

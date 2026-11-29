@@ -4,6 +4,7 @@ import type {
   examHistoryItemSchema,
   examResultSchema,
   feeRowSchema,
+  studentNotificationSchema,
   studentSchema,
 } from "@/lib/validation";
 
@@ -21,6 +22,7 @@ export type AttendanceStatus = AttendanceRow["status"];
 export type ExamHistoryItem = z.infer<typeof examHistoryItemSchema>;
 export type ExamResult = z.infer<typeof examResultSchema>;
 export type FeeRow = z.infer<typeof feeRowSchema>;
+export type StudentNotification = z.infer<typeof studentNotificationSchema>;
 
 export type ExamFilter = "upcoming" | "results" | "all";
 export type AttendanceRangeKey = "month" | "last30" | "all";

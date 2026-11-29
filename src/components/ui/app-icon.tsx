@@ -1,6 +1,7 @@
 import {
   ArrowLeft,
   CalendarDays,
+  Bell,
   ChevronRight,
   CircleCheck,
   CircleQuestionMark,
@@ -10,6 +11,7 @@ import {
   FileText,
   House,
   Minus,
+  TriangleAlert,
   Wallet,
   type LucideIcon,
 } from "lucide-react-native";
@@ -25,6 +27,8 @@ const iconRegistry = {
   exams: FileText,
   fees: Wallet,
   profile: CircleUserRound,
+  bell: Bell,
+  alert: TriangleAlert,
   present: CircleCheck,
   absent: CircleX,
   late: Clock,

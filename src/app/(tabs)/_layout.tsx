@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { StatusBar } from "expo-status-bar";
 import { Tabs, useRouter } from "expo-router";
 import { ActivityIndicator, View } from "react-native";
+import { PushNotificationGate } from "@/components/notifications/push-notification-gate";
 import { BottomTabBar } from "@/components/ui/bottom-tab-bar";
 import { TABS } from "@/constants/tabs";
 import { getToken } from "@/lib/auth";
@@ -47,21 +48,24 @@ export default function TabsLayout() {
   }
 
   return (
-    <Tabs
-      tabBar={(props) => <BottomTabBar {...props} />}
-      screenOptions={{
-        headerShown: false,
-      }}
-    >
-      {TABS.map((tab) => (
-        <Tabs.Screen
-          key={tab.name}
-          name={tab.name}
-          options={{
-            title: tab.title,
-          }}
-        />
-      ))}
-    </Tabs>
+    <>
+      <PushNotificationGate />
+      <Tabs
+        tabBar={(props) => <BottomTabBar {...props} />}
+        screenOptions={{
+          headerShown: false,
+        }}
+      >
+        {TABS.map((tab) => (
+          <Tabs.Screen
+            key={tab.name}
+            name={tab.name}
+            options={{
+              title: tab.title,
+            }}
+          />
+        ))}
+      </Tabs>
+    </>
   );
 }

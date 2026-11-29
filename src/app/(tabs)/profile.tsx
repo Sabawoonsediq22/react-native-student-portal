@@ -1,5 +1,6 @@
 import { useCallback } from "react";
 import { Alert, Text, View } from "react-native";
+import { NotificationBell } from "@/components/notifications/notification-bell";
 import { Avatar } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -53,7 +54,11 @@ export default function ProfileScreen() {
         void query.refetch();
       }}
     >
-      <ScreenHeader title="Profile" description="Your account and enrollment" />
+      <ScreenHeader
+        title="Profile"
+        description="Your account and enrollment"
+        action={<NotificationBell />}
+      />
 
       {query.isPending ? (
         <LoadingState label="Loading your profile…" />

@@ -1,6 +1,7 @@
 import { useMemo, useState } from "react";
 import { useRouter } from "expo-router";
 import { Pressable, ScrollView, Text, View } from "react-native";
+import { NotificationBell } from "@/components/notifications/notification-bell";
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
 import { HeroCard } from "@/components/ui/hero-card";
@@ -89,6 +90,7 @@ export default function FeesScreen() {
         eyebrow="Student portal"
         title="Fees"
         description="Payments and dues"
+        action={<NotificationBell />}
       />
 
       <SegmentedControl

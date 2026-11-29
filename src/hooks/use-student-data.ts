@@ -5,6 +5,7 @@ import {
   getStudentExams,
   getStudentFees,
   getStudentMe,
+  getStudentNotifications,
 } from "@/lib/api";
 import type { DateRange } from "@/lib/utils";
 
@@ -43,5 +44,14 @@ export function useStudentFees() {
   return useQuery({
     queryKey: ["student", "fees"],
     queryFn: getStudentFees,
+  });
+}
+
+/** Alerts derived from the signed-in student's own fee/exam/attendance data. */
+export function useStudentNotifications() {
+  return useQuery({
+    queryKey: ["student", "notifications"],
+    queryFn: getStudentNotifications,
+    staleTime: 60_000,
   });
 }

@@ -1,5 +1,6 @@
 import { useMemo, useState } from "react";
 import { Text, View } from "react-native";
+import { NotificationBell } from "@/components/notifications/notification-bell";
 import { AppIcon } from "@/components/ui/app-icon";
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
@@ -68,6 +69,7 @@ export default function AttendanceScreen() {
         eyebrow="Student portal"
         title="Attendance"
         description="Your class attendance record"
+        action={<NotificationBell />}
       />
 
       <SegmentedControl

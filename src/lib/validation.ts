@@ -105,3 +105,20 @@ export const feeRowSchema = z.object({
   paymentDate: isoDateSchema.nullable(),
   createdAt: z.string(),
 });
+
+/** Alerts are derived server-side from the student's own records. */
+export const studentNotificationSchema = z.object({
+  id: z.string(),
+  title: z.string(),
+  body: z.string(),
+  type: z.enum(["info", "success", "warning"]),
+  createdAt: z.string(),
+  target: z.enum(["fees", "exams", "result", "attendance"]),
+  targetId: z.string().nullable(),
+});
+
+/** Payload attached to server-sent pushes; never trusted without validation. */
+export const pushNotificationDataSchema = z.object({
+  target: z.enum(["notifications", "fees", "exams", "result", "attendance"]),
+  targetId: z.string().optional(),
+});

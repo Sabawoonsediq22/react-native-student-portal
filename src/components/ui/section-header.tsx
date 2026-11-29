@@ -13,7 +13,7 @@ export function SectionHeader({
   onPress,
 }: SectionHeaderProps) {
   return (
-    <View className="mb-3 flex-row items-center justify-between gap-3">
+    <View className="mb-2 flex-row items-center justify-between gap-3">
       <Text className="flex-1 text-subtitle text-foreground">{title}</Text>
       {actionLabel && onPress ? (
         <Pressable

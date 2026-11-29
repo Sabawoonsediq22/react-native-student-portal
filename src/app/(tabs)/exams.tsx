@@ -1,6 +1,7 @@
 import { useMemo, useState } from "react";
 import { useRouter } from "expo-router";
 import { Text, View } from "react-native";
+import { NotificationBell } from "@/components/notifications/notification-bell";
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
 import { HeroCard } from "@/components/ui/hero-card";
@@ -67,6 +68,7 @@ export default function ExamsScreen() {
         eyebrow="Student portal"
         title="Exams"
         description="Your exam timeline"
+        action={<NotificationBell />}
       />
 
       <SegmentedControl

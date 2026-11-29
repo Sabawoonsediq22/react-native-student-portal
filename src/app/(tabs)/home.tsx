@@ -1,6 +1,8 @@
 import { useCallback, useMemo } from "react";
 import { useRouter } from "expo-router";
 import { Image, Text, View } from "react-native";
+import { AttendanceSummaryCard } from "@/components/attendance/attendance-summary-card";
+import { NotificationBell } from "@/components/notifications/notification-bell";
 import { ActionTile } from "@/components/ui/action-tile";
 import type { IconName } from "@/components/ui/app-icon";
 import { Avatar } from "@/components/ui/avatar";
@@ -8,7 +10,6 @@ import { Badge, type BadgeTone } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
 import { HeroCard } from "@/components/ui/hero-card";
 import { IconChip } from "@/components/ui/icon-chip";
-import { ProgressBar } from "@/components/ui/progress-bar";
 import { Screen } from "@/components/ui/screen";
 import { SectionHeader } from "@/components/ui/section-header";
 import {
@@ -161,7 +162,7 @@ export default function HomeScreen() {
         void refresh();
       }}
     >
-      <View className="mb-5 flex-row items-center gap-3">
+      <View className="mb-4 flex-row items-center gap-3">
         <Avatar
           uri={profileQuery.data?.student.avatar}
           name={profileQuery.data?.student.name ?? "Student"}
@@ -177,6 +178,7 @@ export default function HomeScreen() {
             {profileQuery.data?.student.studentId ?? "Your records, in one place"}
           </Text>
         </View>
+        <NotificationBell />
       </View>
 
       {error && !hasData ? (
@@ -202,7 +204,8 @@ export default function HomeScreen() {
 
           <HeroCard
             image={images.homeHero}
-            kicker={`Today · ${formatDate(today, "long").toUpperCase()}`}
+            imageSize={92}
+            kicker={`Today · ${formatDate(today, "medium").toUpperCase()}`}
             title={
               attendanceSummary.total === 0
                 ? "Your records will appear here"
@@ -213,7 +216,7 @@ export default function HomeScreen() {
             description={
               attendanceSummary.total === 0
                 ? "Attendance and results update as your school records them."
-                : "Pull down anytime to refresh your latest records."
+                : "Pull down to refresh your records."
             }
             accessibilityLabel="Student with cards for attendance, exams and fees"
           />
@@ -223,30 +226,10 @@ export default function HomeScreen() {
           ) : (
             <>
               <View className="mt-4">
-                <Card onPress={() => router.push("/attendance")}>
-                  <SectionHeader
-                    title="Attendance this month"
-                    actionLabel="View attendance"
-                    onPress={() => router.push("/attendance")}
-                  />
-                  <View className="mt-1 flex-row items-end justify-between">
-                    <View>
-                      <Text className="text-[34px] font-extrabold leading-[40px] tracking-[-1px] text-foreground">
-                        {attendanceSummary.percent}%
-                      </Text>
-                      <Text className="text-[11px] text-muted-foreground">
-                        Present this month
-                      </Text>
-                    </View>
-                    <Text className="text-[11px] font-semibold text-muted-foreground">
-                      {attendanceSummary.present}P · {attendanceSummary.absent}A ·{" "}
-                      {attendanceSummary.late}L
-                    </Text>
-                  </View>
-                  <View className="mt-3">
-                    <ProgressBar value={attendanceSummary.percent} />
-                  </View>
-                </Card>
+                <AttendanceSummaryCard
+                  summary={attendanceSummary}
+                  onViewAttendance={() => router.push("/attendance")}
+                />
               </View>
 
               <View className="mt-4 flex-row gap-3">
@@ -258,7 +241,7 @@ export default function HomeScreen() {
                 />
                 <ActionTile
                   label="Exams"
-                  caption="Dates & results"
+                  caption="Dates & marks"
                   icon="exams"
                   onPress={() => router.push("/exams")}
                 />
@@ -266,7 +249,7 @@ export default function HomeScreen() {
               <View className="mt-3 flex-row gap-3">
                 <ActionTile
                   label="Fees"
-                  caption="Balance & paid"
+                  caption="Dues & paid"
                   icon="fees"
                   onPress={() => router.push("/fees")}
                 />
@@ -278,7 +261,7 @@ export default function HomeScreen() {
                 />
               </View>
 
-              <View className="mt-6">
+              <View className="mt-4">
                 <SectionHeader
                   title="Next exam"
                   actionLabel="See all exams"
@@ -361,7 +344,7 @@ export default function HomeScreen() {
                 </Card>
               </View>
 
-              <View className="mt-6">
+              <View className="mt-4">
                 <SectionHeader title="Recent activity" />
                 {recentActivity.length === 0 ? (
                   <EmptyState

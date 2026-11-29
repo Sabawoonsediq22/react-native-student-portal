@@ -9,6 +9,7 @@ import {
   feeRowSchema,
   messageSchema,
   studentMeSchema,
+  studentNotificationSchema,
 } from "@/lib/validation";
 
 // Set EXPO_PUBLIC_API_BASE_URL for a physical device or production build.
@@ -19,7 +20,7 @@ const API_BASE_URL =
 type ResponseSchema<T> = { parse: (value: unknown) => T };
 
 type RequestOptions = {
-  method?: "GET" | "POST";
+  method?: "GET" | "POST" | "DELETE";
   body?: unknown;
   auth?: boolean;
 };
@@ -151,5 +152,32 @@ export function getStudentFees() {
     "/api/student/fees",
     { auth: true },
     feeRowSchema.array()
+  );
+}
+
+export function getStudentNotifications() {
+  return apiRequest(
+    "/api/student/notifications",
+    { auth: true },
+    studentNotificationSchema.array()
+  );
+}
+
+export function registerPushToken(input: {
+  token: string;
+  platform: "ios" | "android";
+}) {
+  return apiRequest(
+    "/api/student/push-token",
+    { method: "POST", body: input, auth: true },
+    messageSchema
+  );
+}
+
+export function unregisterStudentPushToken() {
+  return apiRequest(
+    "/api/student/push-token",
+    { method: "DELETE", auth: true },
+    messageSchema
   );
 }
