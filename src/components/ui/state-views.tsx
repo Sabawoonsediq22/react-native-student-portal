@@ -49,7 +49,7 @@ export function EmptyState({
     <View className="items-center py-10">
       <Image
         source={image}
-        style={{ width: 168, height: 168 }}
+        className="h-[168px] w-[168px]"
         resizeMode="contain"
         accessible
         accessibilityLabel={`Illustration for ${title}`}
@@ -84,7 +84,7 @@ export function ErrorState({
     <View className="items-center py-10">
       <Image
         source={images.errorState}
-        style={{ width: 168, height: 168 }}
+        className="h-[168px] w-[168px]"
         resizeMode="contain"
         accessible
         accessibilityLabel="Connection problem illustration"

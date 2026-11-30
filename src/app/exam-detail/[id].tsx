@@ -95,7 +95,7 @@ export default function ExamDetailScreen() {
                 </View>
                 <Image
                   source={images.examResultPending}
-                  style={{ width: 104, height: 104 }}
+                  className="h-[104px] w-[104px]"
                   resizeMode="contain"
                   accessible
                   accessibilityLabel="Sealed envelope and hourglass representing a pending result"
@@ -127,7 +127,7 @@ export default function ExamDetailScreen() {
                   </View>
                   <Image
                     source={images.examResultPass}
-                    style={{ width: 104, height: 104 }}
+                    className="h-[104px] w-[104px]"
                     resizeMode="contain"
                     accessible
                     accessibilityLabel="Result publication illustration"

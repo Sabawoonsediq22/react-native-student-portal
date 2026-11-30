@@ -64,8 +64,7 @@ export default function AppEntryScreen() {
       <StatusBar style="dark" />
       <Image
         source={images.schoolLogo}
-        style={{ width: 56, height: 56 }}
-        className="mb-4 rounded-full"
+        className="mb-4 h-14 w-14 rounded-full"
         resizeMode="cover"
       />
       <ActivityIndicator color={brandColors.primary} />

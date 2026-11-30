@@ -3,8 +3,6 @@ import { loginText } from "@/constants/auth";
 import { images } from "@/constants/images";
 import { floatingShadow } from "@/theme/shadows";
 
-const LOGO_SIZE = 44;
-
 /** Brand header for sign-in, echoing the onboarding header's lockup. */
 export function BrandLockup() {
   return (
@@ -15,7 +13,7 @@ export function BrandLockup() {
       >
         <Image
           source={images.schoolLogo}
-          style={{ width: LOGO_SIZE, height: LOGO_SIZE }}
+          className="h-11 w-11"
           resizeMode="cover"
         />
       </View>

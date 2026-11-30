@@ -35,7 +35,7 @@ function TabButton({ label, icon, focused, onPress }: TabButtonProps) {
 
   return (
     <View className="min-w-[56px] flex-1 items-center justify-center">
-      <Animated.View style={{ width: "100%", transform: [{ scale }] }}>
+      <Animated.View className="w-full" style={{ transform: [{ scale }] }}>
         <Pressable
           accessibilityRole="tab"
           accessibilityLabel={label}

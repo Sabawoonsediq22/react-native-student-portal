@@ -12,7 +12,10 @@ type ScreenProps = {
 
 const styles = StyleSheet.create({
   content: {
-    flexGrow: 1,
+    // Keep the scroll content at its natural height instead of stretching it
+    // to the viewport. This keeps short screens and their sections grouped.
+    flexGrow: 0,
+    justifyContent: "flex-start",
     paddingHorizontal: 16,
     paddingTop: 16,
     paddingBottom: 24,

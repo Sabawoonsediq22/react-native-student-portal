@@ -116,8 +116,7 @@ export function AttendanceSummaryCard({
               : "No attendance records this month"
           }
           accessibilityValue={{ min: 0, max: 100, now: clamped }}
-          className="relative shrink-0"
-          style={{ width: RING_SIZE, height: RING_SIZE }}
+          className="relative h-20 w-20 shrink-0"
         >
           <Svg width={RING_SIZE} height={RING_SIZE} viewBox={`0 0 ${RING_SIZE} ${RING_SIZE}`}>
             <Circle

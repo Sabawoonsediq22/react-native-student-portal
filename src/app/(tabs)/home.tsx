@@ -332,7 +332,7 @@ export default function HomeScreen() {
                     {feeSummary.outstanding === 0 ? (
                       <Image
                         source={images.feePaidSuccess}
-                        style={{ width: 76, height: 76 }}
+                        className="h-[76px] w-[76px]"
                         resizeMode="contain"
                         accessible
                         accessibilityLabel="Fee fully settled"

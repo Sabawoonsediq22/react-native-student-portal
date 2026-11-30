@@ -2,8 +2,6 @@ import { Image, Pressable, Text, View } from "react-native";
 import { images } from "@/constants/images";
 import { onboardingText } from "@/constants/onboarding";
 
-const LOGO_SIZE = 40;
-
 type OnboardingHeaderProps = {
   showSkip: boolean;
   skipDisabled: boolean;
@@ -18,7 +16,7 @@ export function OnboardingHeader({ showSkip, skipDisabled, onSkip }: OnboardingH
         <View className="h-12 w-12 overflow-hidden rounded-full border border-border bg-card">
           <Image
             source={images.schoolLogo}
-            style={{ width: LOGO_SIZE, height: LOGO_SIZE }}
+            className="h-10 w-10"
             resizeMode="cover"
           />
         </View>

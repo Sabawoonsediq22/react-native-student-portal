@@ -82,8 +82,7 @@ export default function OnboardingScreen() {
         <StatusBar style="dark" />
         <Image
           source={images.schoolLogo}
-          style={{ width: 56, height: 56 }}
-          className="mb-4 rounded-full"
+          className="mb-4 h-14 w-14 rounded-full"
           resizeMode="cover"
         />
         <ActivityIndicator />
@@ -110,7 +109,7 @@ export default function OnboardingScreen() {
 
         <Animated.FlatList
           ref={listRef}
-          style={{ flex: 1 }}
+          className="flex-1"
           onLayout={(event) => setListHeight(event.nativeEvent.layout.height)}
           data={onboardingPages}
           horizontal

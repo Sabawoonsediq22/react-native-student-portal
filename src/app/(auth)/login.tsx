@@ -26,7 +26,6 @@ import { saveSession } from "@/lib/auth";
 import type { StudentSession } from "@/types";
 
 const styles = StyleSheet.create({
-  keyboardView: { flex: 1 },
   content: {
     flexGrow: 1,
     paddingHorizontal: 24,
@@ -82,16 +81,15 @@ export default function LoginScreen() {
         <View className="absolute -right-24 -top-28 h-64 w-64 rounded-full bg-primary-soft opacity-60" />
         <Image
           source={images.loginSecureAccess}
-          style={{ width: 132, height: 132, opacity: 0.16 }}
+          className="absolute -right-4 top-14 h-[132px] w-[132px] opacity-[0.16]"
           resizeMode="contain"
           accessible={false}
-          className="absolute -right-4 top-14"
         />
       </View>
 
       <SafeAreaView style={{ flex: 1 }} edges={["top", "bottom"]}>
         <KeyboardAvoidingView
-          style={styles.keyboardView}
+          className="flex-1"
           behavior={Platform.OS === "ios" ? "padding" : undefined}
           keyboardVerticalOffset={8}
         >

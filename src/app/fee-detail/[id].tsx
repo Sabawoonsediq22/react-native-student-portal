@@ -105,7 +105,7 @@ export default function FeeDetailScreen() {
               {paid ? (
                 <Image
                   source={images.feePaidSuccess}
-                  style={{ width: 96, height: 96 }}
+                  className="h-24 w-24"
                   resizeMode="contain"
                   accessible
                   accessibilityLabel="Receipt with approval seal"
