@@ -1,23 +1,20 @@
 import { useCallback, useMemo } from "react";
 import { useRouter } from "expo-router";
-import { Image, Text, View } from "react-native";
-import { AttendanceSummaryCard } from "@/components/attendance/attendance-summary-card";
-import { NotificationBell } from "@/components/notifications/notification-bell";
-import { ActionTile } from "@/components/ui/action-tile";
-import type { IconName } from "@/components/ui/app-icon";
-import { Avatar } from "@/components/ui/avatar";
-import { Badge, type BadgeTone } from "@/components/ui/badge";
+import { Pressable, Text, View } from "react-native";
+import { AppIcon, type IconName } from "@/components/ui/app-icon";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
-import { HeroCard } from "@/components/ui/hero-card";
-import { IconChip } from "@/components/ui/icon-chip";
+import { Progress } from "@/components/ui/progress";
 import { Screen } from "@/components/ui/screen";
-import { SectionHeader } from "@/components/ui/section-header";
 import {
   EmptyState,
   ErrorState,
   InlineError,
   LoadingState,
 } from "@/components/ui/state-views";
+import { Text as UiText } from "@/components/ui/text";
+import { StatTile } from "@/components/student/stat-tile";
 import { images } from "@/constants/images";
 import {
   useStudentAttendance,
@@ -25,355 +22,236 @@ import {
   useStudentFees,
   useStudentMe,
 } from "@/hooks/use-student-data";
-import { attendanceStatusDisplay, examResultDisplay } from "@/lib/status";
+import { examResultDisplay } from "@/lib/status";
 import {
   computeAttendanceSummary,
   computeFeeSummary,
-  formatDate,
   formatDateRange,
   formatMoney,
   getGreeting,
+  getInitials,
   getMonthRange,
   matchesExamFilter,
-  parseDecimalToCents,
-  toIsoDate,
 } from "@/lib/utils";
 
-type ActivityItem = {
-  id: string;
-  title: string;
-  caption: string;
-  date: string;
+const destinations: {
   label: string;
-  tone: BadgeTone;
   icon: IconName;
-};
+  href: "/attendance" | "/exams" | "/fees";
+}[] = [
+  { label: "Attendance", icon: "calendar", href: "/attendance" },
+  { label: "Exams", icon: "exams", href: "/exams" },
+  { label: "Fees", icon: "fees", href: "/fees" },
+];
 
-/** Signed-in student's daily command center. */
 export default function HomeScreen() {
   const router = useRouter();
-  const today = useMemo(() => toIsoDate(new Date()), []);
-  const monthRange = useMemo(() => getMonthRange(), []);
-
-  const profileQuery = useStudentMe();
-  const attendanceQuery = useStudentAttendance(monthRange);
-  const examsQuery = useStudentExams();
-  const feesQuery = useStudentFees();
-
-  const isLoading =
-    profileQuery.isPending ||
-    attendanceQuery.isPending ||
-    examsQuery.isPending ||
-    feesQuery.isPending;
-  const isFetching =
-    profileQuery.isFetching ||
-    attendanceQuery.isFetching ||
-    examsQuery.isFetching ||
-    feesQuery.isFetching;
-
-  const error =
-    profileQuery.error ??
-    attendanceQuery.error ??
-    examsQuery.error ??
-    feesQuery.error;
-
+  const range = useMemo(() => getMonthRange(), []);
+  const me = useStudentMe();
+  const attendance = useStudentAttendance(range);
+  const exams = useStudentExams();
+  const fees = useStudentFees();
+  const loading =
+    me.isPending || attendance.isPending || exams.isPending || fees.isPending;
+  const fetching =
+    me.isFetching ||
+    attendance.isFetching ||
+    exams.isFetching ||
+    fees.isFetching;
+  const error = me.error ?? attendance.error ?? exams.error ?? fees.error;
   const hasData = Boolean(
-    profileQuery.data ||
-      attendanceQuery.data ||
-      examsQuery.data ||
-      feesQuery.data
+    me.data || attendance.data || exams.data || fees.data,
   );
-
-  const refresh = useCallback(async () => {
-    await Promise.all([
-      profileQuery.refetch(),
-      attendanceQuery.refetch(),
-      examsQuery.refetch(),
-      feesQuery.refetch(),
-    ]);
-  }, [profileQuery, attendanceQuery, examsQuery, feesQuery]);
-
   const attendanceSummary = useMemo(
-    () => computeAttendanceSummary(attendanceQuery.data ?? []),
-    [attendanceQuery.data]
+    () => computeAttendanceSummary(attendance.data ?? []),
+    [attendance.data],
   );
   const feeSummary = useMemo(
-    () => computeFeeSummary(feesQuery.data ?? []),
-    [feesQuery.data]
+    () => computeFeeSummary(fees.data ?? []),
+    [fees.data],
   );
   const nextExam = useMemo(
     () =>
-      (examsQuery.data ?? [])
-        .filter((item) => matchesExamFilter(item, "upcoming"))
-        .sort((a, b) => a.startDate.localeCompare(b.startDate))[0] ?? null,
-    [examsQuery.data]
+      (exams.data ?? [])
+        .filter((exam) => matchesExamFilter(exam, "upcoming"))
+        .sort((first, second) =>
+          first.startDate.localeCompare(second.startDate),
+        )[0],
+    [exams.data],
   );
-  const recentActivity = useMemo<ActivityItem[]>(() => {
-    const attendanceItems: ActivityItem[] = (attendanceQuery.data ?? [])
-      .slice(0, 2)
-      .map((row) => {
-        const status = attendanceStatusDisplay(row.status);
-        return {
-          id: `attendance-${row.id}`,
-          title: "Attendance",
-          caption: `${row.className} · ${formatDate(row.date, "short")}`,
-          date: row.date,
-          label: status.label,
-          tone: status.tone,
-          icon:
-            row.status === "present"
-              ? "present"
-              : row.status === "absent"
-                ? "absent"
-                : row.status === "late"
-                  ? "late"
-                  : "unknown",
-        };
-      });
-
-    const paymentItems: ActivityItem[] = (feesQuery.data ?? [])
-      .filter((row) => row.paymentDate && Number(row.feePaid) > 0)
-      .slice(0, 2)
-      .map((row) => ({
-        id: `fee-${row.id}`,
-        title: "Fee payment",
-        caption: `${row.className} · ${formatMoney(
-          parseDecimalToCents(row.feePaid)
-        )}`,
-        date: row.paymentDate as string,
-        label: "Paid",
-        tone: "success" as const,
-        icon: "fees" as const,
-      }));
-
-    return [...attendanceItems, ...paymentItems]
-      .sort((a, b) => b.date.localeCompare(a.date))
-      .slice(0, 3);
-  }, [attendanceQuery.data, feesQuery.data]);
-
-  const firstName = (profileQuery.data?.student.name ?? "Student").split(/\s+/)[0];
-  const greeting = `${getGreeting()}, ${firstName}`;
-  const resultBadge = nextExam ? examResultDisplay(nextExam) : null;
-
-  return (
-    <Screen
-      refreshing={isFetching}
-      onRefresh={() => {
-        void refresh();
-      }}
-    >
-      <View className="mb-4 flex-row items-center gap-3">
-        <Avatar
-          uri={profileQuery.data?.student.avatar}
-          name={profileQuery.data?.student.name ?? "Student"}
-        />
-        <View className="flex-1">
-          <Text className="text-[10px] font-bold uppercase tracking-[1.2px] text-primary">
-            Student portal
-          </Text>
-          <Text className="mt-1 text-[20px] font-extrabold leading-[26px] text-foreground">
-            {greeting}
-          </Text>
-          <Text className="mt-0.5 text-[12px] text-muted-foreground">
-            {profileQuery.data?.student.studentId ?? "Your records, in one place"}
-          </Text>
-        </View>
-        <NotificationBell />
-      </View>
-
-      {error && !hasData ? (
+  const refresh = useCallback(
+    () =>
+      Promise.all([
+        me.refetch(),
+        attendance.refetch(),
+        exams.refetch(),
+        fees.refetch(),
+      ]),
+    [attendance, exams, fees, me],
+  );
+  const student = me.data?.student;
+  const firstName = student?.name.trim().split(/\s+/)[0] ?? "Student";
+  if (error && !hasData)
+    return (
+      <Screen refreshing={fetching} onRefresh={() => void refresh()}>
         <ErrorState
           title="Couldn't load your dashboard"
-          message="Check your connection and try again."
-          onRetry={() => {
-            void refresh();
-          }}
+          onRetry={() => void refresh()}
         />
+      </Screen>
+    );
+  return (
+    <Screen refreshing={fetching} onRefresh={() => void refresh()}>
+      <View className="mb-6 flex-row items-center gap-3">
+        <Avatar
+          alt={`${student?.name ?? "Student"} profile photo`}
+          className="h-12 w-12 bg-primary-soft"
+        >
+          {student?.avatar ? (
+            <AvatarImage source={{ uri: student.avatar }} />
+          ) : null}
+          <AvatarFallback className="bg-primary-soft">
+            <UiText className="text-sm font-bold text-primary">
+              {getInitials(student?.name ?? "Student")}
+            </UiText>
+          </AvatarFallback>
+        </Avatar>
+        <View className="flex-1">
+          <Text className="text-[11px] font-bold uppercase tracking-[1.1px] text-primary">
+            {getGreeting()}
+          </Text>
+          <Text className="mt-1 text-[25px] font-extrabold leading-[30px] tracking-[-.8px] text-foreground">
+            {firstName}
+          </Text>
+        </View>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel="Open notifications"
+          onPress={() => router.push("/notifications")}
+          className="h-11 w-11 items-center justify-center rounded-full border border-border bg-card"
+        >
+          <AppIcon name="bell" size={20} color="#212121" />
+        </Pressable>
+      </View>
+      {error && hasData ? (
+        <View className="mb-4">
+          <InlineError
+            message="Some information may be out of date."
+            onRetry={() => void refresh()}
+          />
+        </View>
+      ) : null}
+      {loading ? (
+        <LoadingState label="Loading your dashboard..." />
       ) : (
         <>
-          {error && hasData ? (
-            <View className="mb-4">
-              <InlineError
-                message="Some records could not be refreshed."
-                onRetry={() => {
-                  void refresh();
-                }}
-              />
+          <Card className="bg-primary">
+            <Text className="text-[11px] font-bold uppercase tracking-[1.2px] text-on-primary opacity-80">
+              This month
+            </Text>
+            <View className="mt-2 flex-row items-end justify-between">
+              <View>
+                <Text className="text-[42px] font-extrabold leading-[48px] tracking-[-1.5px] text-on-primary">
+                  {attendanceSummary.percent}%
+                </Text>
+                <Text className="mt-1 text-caption text-on-primary opacity-90">
+                  Attendance rate
+                </Text>
+              </View>
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel="View attendance"
+                onPress={() => router.push("/attendance")}
+                className="rounded-full bg-card px-4 py-2"
+              >
+                <Text className="text-caption font-bold text-primary">
+                  View details
+                </Text>
+              </Pressable>
             </View>
-          ) : null}
-
-          <HeroCard
-            image={images.homeHero}
-            imageSize={92}
-            kicker={`Today · ${formatDate(today, "medium").toUpperCase()}`}
-            title={
-              attendanceSummary.total === 0
-                ? "Your records will appear here"
-                : attendanceSummary.percent >= 85
-                  ? "You're on track this term"
-                  : "A few days need attention"
-            }
-            description={
-              attendanceSummary.total === 0
-                ? "Attendance and results update as your school records them."
-                : "Pull down to refresh your records."
-            }
-            accessibilityLabel="Student with cards for attendance, exams and fees"
-          />
-
-          {isLoading ? (
-            <LoadingState label="Loading your dashboard…" />
-          ) : (
-            <>
-              <View className="mt-4">
-                <AttendanceSummaryCard
-                  summary={attendanceSummary}
-                  onViewAttendance={() => router.push("/attendance")}
-                />
-              </View>
-
-              <View className="mt-4 flex-row gap-3">
-                <ActionTile
-                  label="Attendance"
-                  caption="Daily record"
-                  icon="calendar"
-                  onPress={() => router.push("/attendance")}
-                />
-                <ActionTile
-                  label="Exams"
-                  caption="Dates & marks"
-                  icon="exams"
-                  onPress={() => router.push("/exams")}
-                />
-              </View>
-              <View className="mt-3 flex-row gap-3">
-                <ActionTile
-                  label="Fees"
-                  caption="Dues & paid"
-                  icon="fees"
-                  onPress={() => router.push("/fees")}
-                />
-                <ActionTile
-                  label="Profile"
-                  caption="Your details"
-                  icon="profile"
-                  onPress={() => router.push("/profile")}
-                />
-              </View>
-
-              <View className="mt-4">
-                <SectionHeader
-                  title="Next exam"
-                  actionLabel="See all exams"
-                  onPress={() => router.push("/exams")}
-                />
-                {nextExam ? (
-                  <Card
-                    onPress={() =>
-                      router.push({
-                        pathname: "/exam-detail/[id]",
-                        params: { id: nextExam.examId },
-                      })
-                    }
-                    accessibilityLabel={`Open ${nextExam.title} result`}
-                  >
-                    <View className="flex-row items-start justify-between gap-3">
-                      <View className="flex-1">
-                        <Text className="text-[10px] font-bold uppercase tracking-[0.8px] text-primary">
-                          {nextExam.examType}
-                        </Text>
-                        <Text className="mt-1 text-[15px] font-bold text-foreground">
-                          {nextExam.title}
-                        </Text>
-                        <Text className="mt-1 text-[12px] text-muted-foreground">
-                          {formatDateRange(nextExam.startDate, nextExam.endDate)}
-                          {nextExam.term ? ` · ${nextExam.term}` : ""}
-                        </Text>
-                      </View>
-                      {resultBadge ? (
-                        <Badge label={resultBadge.label} tone={resultBadge.tone} />
-                      ) : null}
-                    </View>
-                  </Card>
-                ) : (
-                  <Card className="flex-row items-center gap-3">
-                    <IconChip name="calendar" />
-                    <Text className="flex-1 text-[13px] text-muted-foreground">
-                      No upcoming exams right now.
+            <Progress
+              value={attendanceSummary.percent}
+              className="mt-5 h-2 bg-card/30"
+              indicatorClassName="bg-card"
+            />
+          </Card>
+          <Text className="mb-3 text-subtitle text-foreground">
+            At a glance
+          </Text>
+          <View className="mb-7 flex-row gap-2">
+            <StatTile label="Present" value={attendanceSummary.present} />
+            <StatTile
+              label="Due"
+              value={formatMoney(feeSummary.outstanding)}
+              valueClassName={
+                feeSummary.outstanding ? "text-destructive" : "text-success"
+              }
+            />
+            <StatTile label="Exams" value={exams.data?.length ?? 0} />
+          </View>
+          <Text className="mb-3 text-subtitle text-foreground">Explore</Text>
+          <View className="mb-7 flex-row gap-2">
+            {destinations.map((destination) => (
+              <Pressable
+                key={destination.label}
+                accessibilityRole="button"
+                accessibilityLabel={`Open ${destination.label}`}
+                onPress={() => router.push(destination.href)}
+                className="min-h-[96px] flex-1 rounded-2xl border border-border bg-card p-3"
+              >
+                <View className="h-9 w-9 items-center justify-center rounded-xl bg-secondary">
+                  <AppIcon name={destination.icon} size={18} color="#039FA8" />
+                </View>
+                <Text className="mt-3 text-caption font-bold text-foreground">
+                  {destination.label}
+                </Text>
+              </Pressable>
+            ))}
+          </View>
+          <View className="mb-3 flex-row items-center justify-between">
+            <Text className="text-subtitle text-foreground">Next exam</Text>
+            <Pressable onPress={() => router.push("/exams")}>
+              <Text className="text-caption font-bold text-primary">
+                See all
+              </Text>
+            </Pressable>
+          </View>
+          {nextExam ? (
+            <Card
+              onPress={() =>
+                router.push({
+                  pathname: "/exam-detail/[id]",
+                  params: { id: nextExam.examId },
+                })
+              }
+              accessibilityLabel={`Open ${nextExam.title}`}
+            >
+              <View className="flex-row items-start gap-3">
+                <View className="h-11 w-11 items-center justify-center rounded-xl bg-secondary">
+                  <AppIcon name="exams" size={20} color="#039FA8" />
+                </View>
+                <View className="flex-1">
+                  <View className="flex-row gap-2">
+                    <Text className="flex-1 text-body font-bold text-foreground">
+                      {nextExam.title}
                     </Text>
-                  </Card>
-                )}
-              </View>
-
-              <View className="mt-4">
-                <SectionHeader
-                  title="Fee balance"
-                  actionLabel="View fees"
-                  onPress={() => router.push("/fees")}
-                />
-                <Card
-                  onPress={() => router.push("/fees")}
-                  accessibilityLabel="View fee records"
-                >
-                  <View className="flex-row items-center gap-3">
-                    <View className="flex-1">
-                      <Text className="text-[10px] font-bold uppercase tracking-[0.8px] text-primary">
-                        {feeSummary.outstanding === 0
-                          ? "All clear"
-                          : "Outstanding"}
-                      </Text>
-                      <Text className="mt-1 text-[26px] font-extrabold leading-[32px] text-foreground">
-                        {formatMoney(feeSummary.outstanding)}
-                      </Text>
-                      <Text className="mt-1 text-[11px] text-muted-foreground">
-                        {feeSummary.paidPercent}% paid across your records
-                      </Text>
-                    </View>
-                    {feeSummary.outstanding === 0 ? (
-                      <Image
-                        source={images.feePaidSuccess}
-                        className="h-[76px] w-[76px]"
-                        resizeMode="contain"
-                        accessible
-                        accessibilityLabel="Fee fully settled"
-                      />
-                    ) : (
-                      <IconChip name="fees" chipSize={56} size={26} />
-                    )}
+                    <Badge
+                      label={examResultDisplay(nextExam).label}
+                      tone={examResultDisplay(nextExam).tone}
+                    />
                   </View>
-                </Card>
+                  <Text className="mt-1 text-caption text-muted-foreground">
+                    {formatDateRange(nextExam.startDate, nextExam.endDate)}
+                  </Text>
+                </View>
               </View>
-
-              <View className="mt-4">
-                <SectionHeader title="Recent activity" />
-                {recentActivity.length === 0 ? (
-                  <EmptyState
-                    image={images.attendanceEmpty}
-                    title="Nothing recent yet"
-                    description="New attendance and payment records will show up here."
-                  />
-                ) : (
-                  <View className="gap-3">
-                    {recentActivity.map((item) => (
-                      <Card key={item.id} className="py-3">
-                        <View className="flex-row items-center gap-3">
-                          <IconChip name={item.icon} />
-                          <View className="flex-1">
-                            <Text className="text-[13px] font-bold text-foreground">
-                              {item.title}
-                            </Text>
-                            <Text className="mt-0.5 text-[11px] text-muted-foreground">
-                              {item.caption}
-                            </Text>
-                          </View>
-                          <Badge label={item.label} tone={item.tone} />
-                        </View>
-                      </Card>
-                    ))}
-                  </View>
-                )}
-              </View>
-            </>
+            </Card>
+          ) : (
+            <EmptyState
+              image={images.examsEmpty}
+              title="No upcoming exams"
+              description="Your next scheduled exam will appear here."
+            />
           )}
         </>
       )}

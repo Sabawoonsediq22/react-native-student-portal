@@ -9,7 +9,7 @@ type IconChipProps = {
   chipSize?: number;
 };
 
-/** Rounded tinted container for a semantic Lucide glyph. */
+/** Rounded tinted container for a semantic app icon. */
 export function IconChip({
   name,
   size = 20,

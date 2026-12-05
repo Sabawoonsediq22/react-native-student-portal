@@ -1,156 +1,131 @@
 import { useCallback } from "react";
 import { Alert, Text, View } from "react-native";
-import { NotificationBell } from "@/components/notifications/notification-bell";
-import { Avatar } from "@/components/ui/avatar";
-import { Badge } from "@/components/ui/badge";
+import { AppIcon, type IconName } from "@/components/ui/app-icon";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
-import { DetailRow } from "@/components/ui/detail-row";
 import { Screen } from "@/components/ui/screen";
-import { ScreenHeader } from "@/components/ui/screen-header";
-import { SectionHeader } from "@/components/ui/section-header";
-import { ErrorState, InlineError, LoadingState } from "@/components/ui/state-views";
+import {
+  ErrorState,
+  InlineError,
+  LoadingState,
+} from "@/components/ui/state-views";
+import { Text as UiText } from "@/components/ui/text";
+import { PageHeader } from "@/components/student/page-header";
 import { useSignOut } from "@/hooks/use-student";
 import { useStudentMe } from "@/hooks/use-student-data";
+import { getInitials } from "@/lib/utils";
 
-const NOT_PROVIDED = "Not provided";
-
-function displayValue(value: string | null | undefined): string {
-  if (!value || value.trim().length === 0) return NOT_PROVIDED;
-  return value.trim();
-}
-
-function titleCase(value: string): string {
-  if (value === NOT_PROVIDED) return value;
-  return value.charAt(0).toUpperCase() + value.slice(1).toLowerCase();
-}
+const valueOf = (value: string | null | undefined) =>
+  value?.trim() || "Not provided";
 
 export default function ProfileScreen() {
   const query = useStudentMe();
   const signOut = useSignOut();
-
-  const confirmSignOut = useCallback(() => {
-    Alert.alert(
-      "Sign out?",
-      "You will need to sign in again to view your records.",
-      [
-        { text: "Cancel", style: "cancel" },
-        {
-          text: "Sign out",
-          style: "destructive",
-          onPress: () => signOut.mutate(),
-        },
-      ]
-    );
-  }, [signOut]);
-
+  const confirmSignOut = useCallback(
+    () =>
+      Alert.alert(
+        "Sign out?",
+        "You will need to sign in again to view your records.",
+        [
+          { text: "Cancel", style: "cancel" },
+          {
+            text: "Sign out",
+            style: "destructive",
+            onPress: () => signOut.mutate(),
+          },
+        ],
+      ),
+    [signOut],
+  );
   const student = query.data?.student;
   const classes = query.data?.classes ?? [];
-
   return (
     <Screen
       refreshing={query.isFetching}
-      onRefresh={() => {
-        void query.refetch();
-      }}
+      onRefresh={() => void query.refetch()}
     >
-      <ScreenHeader
+      <PageHeader
         title="Profile"
-        description="Your account and enrollment"
-        action={<NotificationBell />}
+        description="Your account and enrollment details."
       />
-
       {query.isPending ? (
-        <LoadingState label="Loading your profile…" />
-      ) : query.isError && !student ? (
+        <LoadingState label="Loading your profile..." />
+      ) : null}
+      {query.isError && !student ? (
         <ErrorState
           title="Couldn't load your profile"
-          onRetry={() => {
-            void query.refetch();
-          }}
+          onRetry={() => void query.refetch()}
         />
-      ) : student ? (
+      ) : null}
+      {student ? (
         <>
           {query.isError ? (
             <View className="mb-4">
               <InlineError
-                message="Showing your last saved profile. Refresh to try again."
-                onRetry={() => {
-                  void query.refetch();
-                }}
+                message="Showing your last saved profile."
+                onRetry={() => void query.refetch()}
               />
             </View>
           ) : null}
-
-          <Card>
+          <Card className="mb-6 bg-primary">
             <View className="flex-row items-center gap-4">
-              <Avatar uri={student.avatar} name={student.name} size={80} />
+              <Avatar
+                alt={`${student.name} profile photo`}
+                className="h-20 w-20 border-2 border-card/30 bg-card/20"
+              >
+                {student.avatar ? (
+                  <AvatarImage source={{ uri: student.avatar }} />
+                ) : null}
+                <AvatarFallback className="bg-card/20">
+                  <UiText className="text-[22px] font-extrabold text-on-primary">
+                    {getInitials(student.name)}
+                  </UiText>
+                </AvatarFallback>
+              </Avatar>
               <View className="flex-1">
-                <Text className="text-[18px] font-extrabold leading-[24px] text-foreground">
+                <Text className="text-[22px] font-extrabold leading-[28px] text-on-primary">
                   {student.name}
                 </Text>
-                <Text className="mt-1 text-[12px] text-muted-foreground">
-                  {displayValue(student.studentId)}
+                <Text className="mt-1 text-caption text-on-primary opacity-80">
+                  {valueOf(student.studentId)}
                 </Text>
-                <View className="mt-2">
-                  <Badge
-                    label={`${classes.length} ${classes.length === 1 ? "class" : "classes"}`}
-                    tone="primary"
-                  />
-                </View>
+                <Text className="mt-3 text-[11px] font-bold uppercase tracking-[1px] text-on-primary opacity-80">
+                  {classes.length} enrolled{" "}
+                  {classes.length === 1 ? "class" : "classes"}
+                </Text>
               </View>
             </View>
           </Card>
-
-          <View className="mt-6">
-            <SectionHeader title="Personal" />
-            <Card className="py-1">
-              <DetailRow label="Full name" value={displayValue(student.name)} />
-              <DetailRow
-                label="Father's name"
-                value={displayValue(student.fatherName)}
-              />
-              <DetailRow
-                label="Gender"
-                value={titleCase(displayValue(student.gender))}
-              />
-            </Card>
-          </View>
-
-          <View className="mt-5">
-            <SectionHeader title="Contact" />
-            <Card className="py-1">
-              <DetailRow label="Email" value={displayValue(student.email)} />
-              <DetailRow label="Phone" value={displayValue(student.phone)} />
-            </Card>
-          </View>
-
-          <View className="mt-5">
-            <SectionHeader title="Enrollment" />
-            <Card className="py-1">
-              {classes.length === 0 ? (
-                <Text className="py-4 text-[13px] text-muted-foreground">
-                  No classes assigned yet.
-                </Text>
-              ) : (
-                classes.map((item) => (
-                  <DetailRow key={item.id} label="Class" value={item.name} />
-                ))
-              )}
-            </Card>
-          </View>
-
-          <View className="mt-5">
-            <SectionHeader title="About" />
-            <Card className="py-1">
-              <DetailRow label="App" value="Attendly Student Portal" />
-              <DetailRow label="Version" value="1.0" />
-            </Card>
-          </View>
-
-          <View className="mt-6">
+          <ProfileSection
+            title="Personal"
+            icon="person"
+            rows={[
+              ["Full name", valueOf(student.name)],
+              ["Father's name", valueOf(student.fatherName)],
+              ["Gender", valueOf(student.gender)],
+            ]}
+          />
+          <ProfileSection
+            title="Contact"
+            icon="mail"
+            rows={[
+              ["Email", valueOf(student.email)],
+              ["Phone", valueOf(student.phone)],
+            ]}
+          />
+          <ProfileSection
+            title="Enrollment"
+            icon="school"
+            rows={
+              classes.length
+                ? classes.map((item) => ["Class", item.name])
+                : [["Classes", "No classes assigned yet"]]
+            }
+          />
+          <View className="mt-2">
             <Button
-              label={signOut.isPending ? "Signing out…" : "Sign out"}
+              label={signOut.isPending ? "Signing out..." : "Sign out"}
               loading={signOut.isPending}
               onPress={confirmSignOut}
               withArrow={false}
@@ -159,5 +134,37 @@ export default function ProfileScreen() {
         </>
       ) : null}
     </Screen>
+  );
+}
+
+function ProfileSection({
+  title,
+  icon,
+  rows,
+}: {
+  title: string;
+  icon: IconName;
+  rows: string[][];
+}) {
+  return (
+    <View className="mb-5">
+      <View className="mb-2 flex-row items-center gap-2">
+        <AppIcon name={icon} size={16} color="#039FA8" />
+        <Text className="text-[12px] font-bold text-foreground">{title}</Text>
+      </View>
+      <Card className="py-1">
+        {rows.map(([label, value], index) => (
+          <View
+            key={`${label}-${index}`}
+            className={`flex-row items-start justify-between gap-6 py-3 ${index > 0 ? "border-t border-border" : ""}`}
+          >
+            <Text className="text-caption text-muted-foreground">{label}</Text>
+            <Text className="max-w-[58%] text-right text-caption font-semibold text-foreground">
+              {value}
+            </Text>
+          </View>
+        ))}
+      </Card>
+    </View>
   );
 }

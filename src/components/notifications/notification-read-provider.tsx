@@ -15,14 +15,18 @@ type NotificationReadState = {
 };
 
 const NotificationReadContext = createContext<NotificationReadState | null>(
-  null
+  null,
 );
 
 /**
  * Read state for derived alerts lives only for the current app session; the
  * backend has no durable notification rows to persist it against.
  */
-export function NotificationReadProvider({ children }: { children: ReactNode }) {
+export function NotificationReadProvider({
+  children,
+}: {
+  children: ReactNode;
+}) {
   const [readIds, setReadIds] = useState<string[]>([]);
 
   const value = useMemo<NotificationReadState>(
@@ -30,7 +34,7 @@ export function NotificationReadProvider({ children }: { children: ReactNode }) 
       isRead: (id) => readIds.includes(id),
       markRead: (id) =>
         setReadIds((current) =>
-          current.includes(id) ? current : [...current, id]
+          current.includes(id) ? current : [...current, id],
         ),
       markAllRead: (notifications) =>
         setReadIds((current) => [
@@ -39,7 +43,7 @@ export function NotificationReadProvider({ children }: { children: ReactNode }) 
       unreadCount: (notifications) =>
         notifications.filter((item) => !readIds.includes(item.id)).length,
     }),
-    [readIds]
+    [readIds],
   );
 
   return (

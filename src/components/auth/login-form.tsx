@@ -262,7 +262,9 @@ export function LoginForm({
                   secondsLeft > 0 ? "text-muted-foreground" : "text-primary"
                 }`}
               >
-                {secondsLeft > 0 ? loginText.resendIn(secondsLeft) : loginText.resendCode}
+                {secondsLeft > 0
+                  ? loginText.resendIn(secondsLeft)
+                  : loginText.resendCode}
               </Text>
             </Pressable>
           </View>

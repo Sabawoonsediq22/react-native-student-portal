@@ -1,7 +1,8 @@
 import type { ImageSourcePropType } from "react-native";
 import { images } from "@/constants/images";
 
-export const onboardingCompletionKey = "attendly.student.onboarding-complete.v1";
+export const onboardingCompletionKey =
+  "attendly.student.onboarding-complete.v1";
 export const onboardingCompletionValue = "true";
 
 /** A small floating badge layered over the illustration. */
@@ -31,8 +32,10 @@ export const onboardingText = {
   signInPrompt: "Already a student?",
   signInAction: "Sign in",
   signInAccessibilityLabel: "Sign in instead",
-  pageAccessibilityLabel: (page: number, total: number) => `Step ${page} of ${total}`,
-  illustrationAccessibilityLabel: (title: string) => `Illustration for ${title}`,
+  pageAccessibilityLabel: (page: number, total: number) =>
+    `Step ${page} of ${total}`,
+  illustrationAccessibilityLabel: (title: string) =>
+    `Illustration for ${title}`,
 } as const;
 
 /**

@@ -6,7 +6,10 @@ type OnboardingProgressProps = {
 };
 
 /** Segmented progress bar; segments fill as the student advances. */
-export function OnboardingProgress({ activeIndex, total }: OnboardingProgressProps) {
+export function OnboardingProgress({
+  activeIndex,
+  total,
+}: OnboardingProgressProps) {
   return (
     <View
       className="flex-row items-center gap-1.5"

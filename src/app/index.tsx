@@ -44,7 +44,7 @@ export default function AppEntryScreen() {
 
       if (!active) return;
       setDestination(
-        !onboarded ? "/onboarding" : signedIn ? "/home" : "/login"
+        !onboarded ? "/onboarding" : signedIn ? "/home" : "/login",
       );
     }
 
@@ -61,7 +61,7 @@ export default function AppEntryScreen() {
 
   return (
     <View className="flex-1 items-center justify-center bg-background">
-      <StatusBar style="dark" />
+      <StatusBar style="auto" />
       <Image
         source={images.schoolLogo}
         className="mb-4 h-14 w-14 rounded-full"

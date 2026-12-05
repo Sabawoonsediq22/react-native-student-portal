@@ -1,22 +1,20 @@
 import { useMemo, useState } from "react";
 import { useRouter } from "expo-router";
 import { Pressable, ScrollView, Text, View } from "react-native";
-import { NotificationBell } from "@/components/notifications/notification-bell";
+import { AppIcon } from "@/components/ui/app-icon";
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
-import { HeroCard } from "@/components/ui/hero-card";
-import { MetricTile } from "@/components/ui/metric-tile";
-import { ProgressBar } from "@/components/ui/progress-bar";
+import { Progress } from "@/components/ui/progress";
 import { Screen } from "@/components/ui/screen";
-import { ScreenHeader } from "@/components/ui/screen-header";
 import { SegmentedControl } from "@/components/ui/segmented-control";
-import { SectionHeader } from "@/components/ui/section-header";
 import {
   EmptyState,
   ErrorState,
   InlineError,
   LoadingState,
 } from "@/components/ui/state-views";
+import { PageHeader } from "@/components/student/page-header";
+import { StatTile } from "@/components/student/stat-tile";
 import { images } from "@/constants/images";
 import { useStudentFees } from "@/hooks/use-student-data";
 import { feeStatusDisplay } from "@/lib/status";
@@ -30,247 +28,224 @@ import {
 } from "@/lib/utils";
 import type { FeeStatusFilter } from "@/types";
 
-const STATUS_OPTIONS: { value: FeeStatusFilter; label: string }[] = [
+const filters: { value: FeeStatusFilter; label: string }[] = [
   { value: "all", label: "All" },
   { value: "paid", label: "Paid" },
-  { value: "pending", label: "Pending" },
+  { value: "pending", label: "Due" },
 ];
 
 export default function FeesScreen() {
   const router = useRouter();
-  const [statusFilter, setStatusFilter] = useState<FeeStatusFilter>("all");
-  const [classFilter, setClassFilter] = useState<string | null>(null);
-
+  const [filter, setFilter] = useState<FeeStatusFilter>("all");
+  const [selectedClass, setSelectedClass] = useState<string | null>(null);
   const query = useStudentFees();
-  const rows = useMemo(() => query.data ?? [], [query.data]);
+  const rows = query.data ?? [];
   const summary = useMemo(() => computeFeeSummary(rows), [rows]);
-  const classNames = useMemo(
-    () => Array.from(new Set(rows.map((row) => row.className))).sort(),
-    [rows]
+  const classes = useMemo(
+    () => [...new Set(rows.map((row) => row.className))].sort(),
+    [rows],
   );
-  const filteredRows = useMemo(
+  const shown = useMemo(
     () =>
-      rows.filter((row) => {
-        const status = feeStatusDisplay(row).label.toLowerCase();
-        const matchesStatus =
-          statusFilter === "all" ||
-          (statusFilter === "paid" && status === "paid") ||
-          (statusFilter === "pending" && status !== "paid");
-        const matchesClass =
-          classFilter === null || row.className === classFilter;
-        return matchesStatus && matchesClass;
-      }),
-    [rows, statusFilter, classFilter]
+      rows.filter(
+        (row) =>
+          (filter === "all" ||
+            (filter === "paid" ? isFeePaid(row) : !isFeePaid(row))) &&
+          (!selectedClass || row.className === selectedClass),
+      ),
+    [filter, rows, selectedClass],
   );
-
-  const emptyCopy =
-    statusFilter === "paid"
-      ? {
-          title: "No paid fees",
-          description: "Paid records will appear here once payments are recorded.",
-        }
-      : statusFilter === "pending"
-        ? {
-            title: "Nothing pending",
-            description: "You're all clear for the selected class and status.",
-          }
-        : {
-            title: "No fee records yet",
-            description: "Fee records will appear here once they are created.",
-          };
 
   return (
     <Screen
       refreshing={query.isFetching}
-      onRefresh={() => {
-        void query.refetch();
-      }}
+      onRefresh={() => void query.refetch()}
     >
-      <ScreenHeader
-        eyebrow="Student portal"
+      <PageHeader
         title="Fees"
-        description="Payments and dues"
-        action={<NotificationBell />}
+        description="Review balances and payment records."
       />
-
       <SegmentedControl
         accessibilityLabel="Fee status filter"
-        options={STATUS_OPTIONS}
-        value={statusFilter}
-        onChange={setStatusFilter}
+        options={filters}
+        value={filter}
+        onChange={setFilter}
       />
-
-      <View className="mt-4">
-        {query.isPending ? (
-          <LoadingState label="Loading your fees…" />
-        ) : query.isError && rows.length === 0 ? (
+      <View className="mt-6">
+        {query.isPending ? <LoadingState label="Loading your fees..." /> : null}
+        {query.isError && rows.length === 0 ? (
           <ErrorState
             title="Couldn't load fees"
-            onRetry={() => {
-              void query.refetch();
-            }}
+            onRetry={() => void query.refetch()}
           />
-        ) : rows.length === 0 ? (
+        ) : null}
+        {!query.isPending && !query.isError && rows.length === 0 ? (
           <EmptyState
             image={images.feesEmpty}
-            title={emptyCopy.title}
-            description={emptyCopy.description}
+            title="No fee records yet"
+            description="Records will appear here once they are created."
             actionLabel="Refresh"
-            onAction={() => {
-              void query.refetch();
-            }}
+            onAction={() => void query.refetch()}
           />
-        ) : (
+        ) : null}
+        {rows.length > 0 ? (
           <>
             {query.isError ? (
               <View className="mb-4">
                 <InlineError
-                  message="Showing your last loaded fees. Refresh to try again."
-                  onRetry={() => {
-                    void query.refetch();
-                  }}
+                  message="Showing your last loaded fee records."
+                  onRetry={() => void query.refetch()}
                 />
               </View>
             ) : null}
-
-            <HeroCard
-              image={images.feesHero}
-              kicker="Outstanding balance"
-              title={formatMoney(summary.outstanding)}
-              description={`${summary.paidPercent}% paid across your records`}
-              accessibilityLabel="Wallet with receipt and progress arc"
-            >
-              <View className="mt-3">
-                <ProgressBar
-                  value={summary.paidPercent}
-                  tone={summary.outstanding === 0 ? "success" : "primary"}
-                />
-              </View>
-            </HeroCard>
-
-            <View className="mt-3 flex-row gap-3">
-              <MetricTile label="Billed" value={formatMoney(summary.billed)} />
-              <MetricTile label="Paid" value={formatMoney(summary.paid)} />
-              <MetricTile
+            <Card className="mb-4 bg-foreground">
+              <Text className="text-[11px] font-bold uppercase tracking-[1px] text-on-primary opacity-70">
+                {summary.outstanding ? "Total outstanding" : "Fee status"}
+              </Text>
+              <Text className="mt-2 text-[32px] font-extrabold tracking-[-1px] text-on-primary">
+                {summary.outstanding
+                  ? formatMoney(summary.outstanding)
+                  : "All clear"}
+              </Text>
+              <Text className="mt-1 text-caption text-on-primary opacity-80">
+                {summary.paidPercent}% of your payable fees have been paid
+              </Text>
+              <Progress
+                value={summary.paidPercent}
+                className="mt-5 h-2 bg-card/20"
+                indicatorClassName="bg-primary"
+              />
+            </Card>
+            <View className="mb-7 flex-row gap-2">
+              <StatTile label="Billed" value={formatMoney(summary.billed)} />
+              <StatTile
+                label="Paid"
+                value={formatMoney(summary.paid)}
+                valueClassName="text-success"
+              />
+              <StatTile
                 label="Discount"
                 value={formatMoney(summary.discount)}
               />
             </View>
-
-            <View className="mt-5">
-              <SectionHeader title="Class filter" />
-              <ScrollView
-                horizontal
-                showsHorizontalScrollIndicator={false}
-                className="-mx-1"
-                contentContainerStyle={{ paddingHorizontal: 4 }}
-              >
-                <Pressable
-                  accessibilityRole="button"
-                  accessibilityLabel="All classes"
-                  accessibilityState={{ selected: classFilter === null }}
-                  onPress={() => setClassFilter(null)}
-                  className={`min-h-[40px] rounded-full border px-4 py-2 ${
-                    classFilter === null
-                      ? "border-primary bg-primary-soft"
-                      : "border-border bg-card"
-                  }`}
-                >
-                  <Text
-                    className={`text-[12px] font-bold ${
-                      classFilter === null ? "text-primary" : "text-muted-foreground"
-                    }`}
-                  >
-                    All classes
-                  </Text>
-                </Pressable>
-                {classNames.map((className) => {
-                  const selected = classFilter === className;
-                  return (
-                    <Pressable
-                      key={className}
-                      accessibilityRole="button"
-                      accessibilityLabel={`Filter by ${className}`}
-                      accessibilityState={{ selected }}
-                      onPress={() => setClassFilter(selected ? null : className)}
-                      className={`ml-2 min-h-[40px] rounded-full border px-4 py-2 ${
-                        selected
-                          ? "border-primary bg-primary-soft"
-                          : "border-border bg-card"
-                      }`}
-                    >
-                      <Text
-                        className={`text-[12px] font-bold ${
-                          selected ? "text-primary" : "text-muted-foreground"
-                        }`}
-                      >
-                        {className}
-                      </Text>
-                    </Pressable>
-                  );
-                })}
-              </ScrollView>
-            </View>
-
-            <View className="mt-5">
-              <SectionHeader title="Fee records" />
-              {filteredRows.length === 0 ? (
-                <EmptyState
-                  image={images.feesEmpty}
-                  title={emptyCopy.title}
-                  description={emptyCopy.description}
+            <Text className="mb-2 text-[12px] font-bold text-foreground">
+              Filter by class
+            </Text>
+            <ScrollView
+              horizontal
+              showsHorizontalScrollIndicator={false}
+              className="mb-6 -mx-1"
+              contentContainerStyle={{ gap: 8, paddingHorizontal: 4 }}
+            >
+              <FilterChip
+                label="All classes"
+                selected={!selectedClass}
+                onPress={() => setSelectedClass(null)}
+              />
+              {classes.map((className) => (
+                <FilterChip
+                  key={className}
+                  label={className}
+                  selected={selectedClass === className}
+                  onPress={() =>
+                    setSelectedClass(
+                      selectedClass === className ? null : className,
+                    )
+                  }
                 />
-              ) : (
-                <View className="gap-3">
-                  {filteredRows.map((row) => {
-                    const status = feeStatusDisplay(row);
-                    const paid = isFeePaid(row);
-                    return (
-                      <Card
-                        key={row.id}
-                        onPress={() =>
-                          router.push({
-                            pathname: "/fee-detail/[id]",
-                            params: { id: row.id },
-                          })
-                        }
-                        accessibilityLabel={`Open ${row.className} fee details`}
-                      >
-                        <View className="flex-row items-start justify-between gap-3">
-                          <View className="flex-1">
-                            <Text className="text-[14px] font-bold text-foreground">
+              ))}
+            </ScrollView>
+            <Text className="mb-3 text-subtitle text-foreground">
+              Payment records
+            </Text>
+            {!shown.length ? (
+              <EmptyState
+                image={images.feesEmpty}
+                title="No matching records"
+                description="Try a different fee status or class."
+              />
+            ) : (
+              <View className="gap-3">
+                {shown.map((row) => {
+                  const status = feeStatusDisplay(row);
+                  const paid = isFeePaid(row);
+                  return (
+                    <Card
+                      key={row.id}
+                      onPress={() =>
+                        router.push({
+                          pathname: "/fee-detail/[id]",
+                          params: { id: row.id },
+                        })
+                      }
+                      accessibilityLabel={`Open ${row.className} fee details`}
+                    >
+                      <View className="flex-row items-start gap-3">
+                        <View className="mt-0.5 h-10 w-10 items-center justify-center rounded-full bg-secondary">
+                          <AppIcon
+                            name={paid ? "check" : "fees"}
+                            size={19}
+                            color={paid ? "#178C42" : "#039FA8"}
+                          />
+                        </View>
+                        <View className="flex-1">
+                          <View className="flex-row items-center gap-2">
+                            <Text className="flex-1 text-body font-bold text-foreground">
                               {row.className}
                             </Text>
-                            <Text className="mt-1 text-[12px] text-muted-foreground">
-                              {paid
-                                ? `Paid ${formatMoney(parseDecimalToCents(row.feePaid))}`
-                                : `Balance ${formatMoney(getFeeBalanceCents(row))}`}
-                            </Text>
-                            <Text className="mt-0.5 text-[11px] text-muted-foreground">
-                              {row.paymentDate
-                                ? `Paid ${formatDate(row.paymentDate, "medium")}`
-                                : `Added ${formatDate(row.createdAt.slice(0, 10), "medium")}`}
-                            </Text>
+                            <Badge label={status.label} tone={status.tone} />
                           </View>
-                          <Badge label={status.label} tone={status.tone} />
-                        </View>
-                        <View className="mt-3 flex-row items-center justify-between border-t border-border pt-3">
-                          <Text className="text-[11px] text-muted-foreground">
-                            Billed {formatMoney(parseDecimalToCents(row.feeToBePaid))}
+                          <Text className="mt-1 text-caption text-muted-foreground">
+                            {paid
+                              ? `Paid ${formatMoney(parseDecimalToCents(row.feePaid))}`
+                              : `Balance ${formatMoney(getFeeBalanceCents(row))}`}
                           </Text>
-                          <Text className="text-[11px] font-bold text-primary">
-                            View details
+                          <Text className="mt-0.5 text-[11px] text-muted-foreground">
+                            {row.paymentDate
+                              ? `Payment ${formatDate(row.paymentDate, "medium")}`
+                              : `Added ${formatDate(row.createdAt.slice(0, 10), "medium")}`}
                           </Text>
                         </View>
-                      </Card>
-                    );
-                  })}
-                </View>
-              )}
-            </View>
+                        <AppIcon
+                          name="chevron-right"
+                          size={17}
+                          color="#666666"
+                        />
+                      </View>
+                    </Card>
+                  );
+                })}
+              </View>
+            )}
           </>
-        )}
+        ) : null}
       </View>
     </Screen>
+  );
+}
+
+function FilterChip({
+  label,
+  selected,
+  onPress,
+}: {
+  label: string;
+  selected: boolean;
+  onPress: () => void;
+}) {
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={label}
+      accessibilityState={{ selected }}
+      onPress={onPress}
+      className={`min-h-10 rounded-full border px-4 py-2 ${selected ? "border-primary bg-primary-soft" : "border-border bg-card"}`}
+    >
+      <Text
+        className={`text-caption font-bold ${selected ? "text-primary" : "text-muted-foreground"}`}
+      >
+        {label}
+      </Text>
+    </Pressable>
   );
 }

@@ -1,12 +1,8 @@
 import { useMemo } from "react";
-import {
-  ActivityIndicator,
-  Animated,
-  Pressable,
-  Text,
-  type PressableProps,
-} from "react-native";
-import { ArrowIcon } from "@/components/ui/arrow-icon";
+import { ActivityIndicator, Animated } from "react-native";
+import { AppIcon } from "@/components/ui/app-icon";
+import { Button as ReusableButton } from "@/components/ui/button-base";
+import { Text } from "@/components/ui/text";
 import { brandColors } from "@/theme";
 import { primaryButtonShadow } from "@/theme/shadows";
 
@@ -14,14 +10,12 @@ type ButtonProps = {
   label: string;
   onPress: () => void;
   loading?: boolean;
-  /** Shows a trailing arrow to keep the primary action inviting. */
   withArrow?: boolean;
-} & Pick<PressableProps, "disabled" | "accessibilityHint">;
+  disabled?: boolean;
+  accessibilityHint?: string;
+};
 
-/**
- * Primary action for the onboarding flow. Animates its scale on press and
- * exposes a proper busy/disabled state to assistive tech.
- */
+/** Primary Attendly action backed by the React Native Reusables button. */
 export function Button({
   label,
   onPress,
@@ -32,7 +26,6 @@ export function Button({
 }: ButtonProps) {
   const scale = useMemo(() => new Animated.Value(1), []);
   const isDisabled = disabled || loading;
-
   const animateTo = (value: number) => {
     Animated.spring(scale, {
       toValue: value,
@@ -44,25 +37,28 @@ export function Button({
 
   return (
     <Animated.View style={{ transform: [{ scale }] }}>
-      <Pressable
+      <ReusableButton
+        className="h-auto min-h-14 flex-row items-center justify-center gap-2 rounded-2xl bg-primary px-6 py-4 sm:h-auto"
+        style={primaryButtonShadow}
         accessibilityRole="button"
+        accessibilityLabel={label}
         accessibilityHint={accessibilityHint}
-        accessibilityState={{ disabled: isDisabled, busy: loading }}
+        accessibilityState={{ disabled: Boolean(isDisabled), busy: loading }}
         disabled={isDisabled}
         onPress={onPress}
         onPressIn={() => animateTo(0.97)}
         onPressOut={() => animateTo(1)}
-        className="min-h-[56px] flex-row items-center justify-center gap-2 rounded-2xl bg-primary px-6"
-        style={primaryButtonShadow}
       >
         {loading ? (
           <ActivityIndicator size="small" color={brandColors.onPrimary} />
         ) : null}
-        <Text className="text-[16px] font-bold tracking-[-0.2px] text-on-primary">
+        <Text className="text-input font-bold tracking-[-0.2px] text-on-primary">
           {label}
         </Text>
-        {withArrow && !loading ? <ArrowIcon /> : null}
-      </Pressable>
+        {withArrow && !loading ? (
+          <AppIcon name="arrow-right" size={20} color={brandColors.onPrimary} />
+        ) : null}
+      </ReusableButton>
     </Animated.View>
   );
 }

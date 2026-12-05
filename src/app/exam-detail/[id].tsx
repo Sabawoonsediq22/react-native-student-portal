@@ -6,10 +6,7 @@ import { Card } from "@/components/ui/card";
 import { DetailRow } from "@/components/ui/detail-row";
 import { MetricTile } from "@/components/ui/metric-tile";
 import { Screen } from "@/components/ui/screen";
-import {
-  DetailHeader,
-  ScreenHeader,
-} from "@/components/ui/screen-header";
+import { DetailHeader, ScreenHeader } from "@/components/ui/screen-header";
 import { SectionHeader } from "@/components/ui/section-header";
 import { ErrorState, LoadingState } from "@/components/ui/state-views";
 import { images } from "@/constants/images";
@@ -33,8 +30,9 @@ export default function ExamDetailScreen() {
 
   const examsQuery = useStudentExams();
   const item = useMemo(
-    () => (examsQuery.data ?? []).find((exam) => exam.examId === examId) ?? null,
-    [examsQuery.data, examId]
+    () =>
+      (examsQuery.data ?? []).find((exam) => exam.examId === examId) ?? null,
+    [examsQuery.data, examId],
   );
   const hasPublishedResult = Boolean(item?.result);
   const resultQuery = useStudentExamResult(examId, hasPublishedResult);
@@ -87,7 +85,8 @@ export default function ExamDetailScreen() {
                     Result not published yet
                   </Text>
                   <Text className="mt-1 text-[12px] leading-[18px] text-muted-foreground">
-                    Your marks will appear here once the administration publishes them.
+                    Your marks will appear here once the administration
+                    publishes them.
                   </Text>
                   <View className="mt-3">
                     <Badge label="Result pending" tone="warning" />
@@ -137,10 +136,7 @@ export default function ExamDetailScreen() {
 
               <View className="mt-3 flex-row gap-3">
                 <MetricTile label="Obtained" value={result.obtained} />
-                <MetricTile
-                  label="Grade"
-                  value={result.grade ?? "Withheld"}
-                />
+                <MetricTile label="Grade" value={result.grade ?? "Withheld"} />
               </View>
               <View className="mt-3 flex-row gap-3">
                 <MetricTile
@@ -169,7 +165,9 @@ export default function ExamDetailScreen() {
                 label="Program"
                 value={item.program ?? "Not provided"}
               />
-              {status ? <DetailRow label="Status" value={status.label} /> : null}
+              {status ? (
+                <DetailRow label="Status" value={status.label} />
+              ) : null}
               {result ? (
                 <DetailRow
                   label="Published"

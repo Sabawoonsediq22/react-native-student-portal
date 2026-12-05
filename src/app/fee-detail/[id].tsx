@@ -37,7 +37,7 @@ export default function FeeDetailScreen() {
   const query = useStudentFees();
   const row = useMemo(
     () => (query.data ?? []).find((fee) => fee.id === feeId) ?? null,
-    [query.data, feeId]
+    [query.data, feeId],
   );
   const paid = row ? isFeePaid(row) : false;
   const status = row ? feeStatusDisplay(row) : null;

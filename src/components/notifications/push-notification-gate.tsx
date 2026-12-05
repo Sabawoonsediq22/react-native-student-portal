@@ -29,7 +29,7 @@ export function PushNotificationGate() {
     handledId.current = id;
 
     const parsed = pushNotificationDataSchema.safeParse(
-      response.notification.request.content.data
+      response.notification.request.content.data,
     );
     Notifications.clearLastNotificationResponse();
 
@@ -53,7 +53,7 @@ export function PushNotificationGate() {
           ? "/exams"
           : target === "attendance"
             ? "/attendance"
-            : "/notifications"
+            : "/notifications",
     );
   }, [response, router]);
 

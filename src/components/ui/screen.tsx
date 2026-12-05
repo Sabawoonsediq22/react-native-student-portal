@@ -12,21 +12,21 @@ type ScreenProps = {
 
 const styles = StyleSheet.create({
   content: {
-    // Keep the scroll content at its natural height instead of stretching it
-    // to the viewport. This keeps short screens and their sections grouped.
-    flexGrow: 0,
-    justifyContent: "flex-start",
-    paddingHorizontal: 16,
-    paddingTop: 16,
-    paddingBottom: 24,
+    paddingHorizontal: 20,
+    paddingTop: 12,
+    paddingBottom: 32,
   },
 });
 
 /** Standard safe-area + scroll shell shared by every student screen. */
-export function Screen({ children, refreshing = false, onRefresh }: ScreenProps) {
+export function Screen({
+  children,
+  refreshing = false,
+  onRefresh,
+}: ScreenProps) {
   return (
     <View className="flex-1 bg-background">
-      <StatusBar style="dark" />
+      <StatusBar style="auto" />
       <SafeAreaView style={{ flex: 1 }} edges={["top", "bottom"]}>
         <ScrollView
           contentContainerStyle={styles.content}

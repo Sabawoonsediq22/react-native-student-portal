@@ -6,22 +6,27 @@ import {
   type ImageSourcePropType,
 } from "react-native";
 import { Button } from "@/components/ui/button";
+import { Skeleton } from "@/components/ui/skeleton";
 import { images } from "@/constants/images";
 
-export function LoadingState({ label = "Loading your records…" }: { label?: string }) {
+export function LoadingState({
+  label = "Loading your records…",
+}: {
+  label?: string;
+}) {
   return (
     <View className="py-6" accessible accessibilityLabel={label}>
-      <View className="rounded-2xl border border-border bg-card p-4">
-        <View className="h-4 w-2/3 rounded-full bg-muted" />
-        <View className="mt-4 h-10 w-1/2 rounded-full bg-muted" />
-        <View className="mt-4 h-2 w-full rounded-full bg-muted" />
+      <View className="gap-4 rounded-2xl border border-border bg-card p-4">
+        <Skeleton className="h-4 w-2/3 rounded-full" />
+        <Skeleton className="h-10 w-1/2 rounded-full" />
+        <Skeleton className="h-2 w-full rounded-full" />
+      </View>
+      <View className="mt-3 gap-4 rounded-2xl border border-border bg-card p-4">
+        <Skeleton className="h-4 w-1/2 rounded-full" />
+        <Skeleton className="h-4 w-5/6 rounded-full" />
       </View>
       <View className="mt-3 rounded-2xl border border-border bg-card p-4">
-        <View className="h-4 w-1/2 rounded-full bg-muted" />
-        <View className="mt-4 h-4 w-5/6 rounded-full bg-muted" />
-      </View>
-      <View className="mt-3 rounded-2xl border border-border bg-card p-4">
-        <View className="h-4 w-3/5 rounded-full bg-muted" />
+        <Skeleton className="h-4 w-3/5 rounded-full" />
       </View>
       <Text className="mt-4 text-center text-[12px] text-muted-foreground">
         {label}

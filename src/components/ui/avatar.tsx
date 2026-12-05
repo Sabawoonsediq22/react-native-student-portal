@@ -1,43 +1,55 @@
-import { Image as ExpoImage } from "expo-image";
-import { Image, View } from "react-native";
-import { images } from "@/constants/images";
-import { brandColors } from "@/theme";
+import { cn } from "@/lib/utils";
+import * as AvatarPrimitive from "@rn-primitives/avatar";
 
-type AvatarProps = {
-  uri?: string | null;
-  name: string;
-  size?: number;
-};
-
-/** Remote student avatar with a bundled neutral placeholder. */
-export function Avatar({ uri, name, size = 48 }: AvatarProps) {
-  const style = {
-    width: size,
-    height: size,
-    borderRadius: size / 2,
-  };
-
-  if (uri) {
-    return (
-      <ExpoImage
-        source={uri}
-        style={[style, { backgroundColor: brandColors.primarySoft }]}
-        contentFit="cover"
-        accessible
-        accessibilityLabel={`${name}'s profile photo`}
-      />
-    );
-  }
-
+function Avatar({
+  className,
+  ...props
+}: React.ComponentProps<typeof AvatarPrimitive.Root>) {
   return (
-    <View style={style} className="overflow-hidden bg-primary-soft">
-      <Image
-        source={images.avatarPlaceholder}
-        style={{ width: size, height: size }}
-        resizeMode="cover"
-        accessible
-        accessibilityLabel={`${name}'s profile placeholder`}
-      />
-    </View>
+    <AvatarPrimitive.Root
+      className={cn(
+        "relative flex size-8 shrink-0 overflow-hidden rounded-full",
+        className,
+      )}
+      {...props}
+    />
   );
 }
+
+type AvatarImageProps = Omit<
+  React.ComponentProps<typeof AvatarPrimitive.Image>,
+  "children"
+> & {
+  children?: React.ReactNode;
+};
+
+// @rn-primitives' public ImageProps exposes slotted children, but its inferred
+// component signature narrows them away. Runtime `asChild` uses the Slot.
+const AvatarImagePrimitive =
+  AvatarPrimitive.Image as unknown as React.ComponentType<AvatarImageProps>;
+
+function AvatarImage({ className, ...props }: AvatarImageProps) {
+  return (
+    <AvatarImagePrimitive
+      className={cn("aspect-square size-full", className)}
+      {...props}
+    />
+  );
+}
+
+function AvatarFallback({
+  className,
+  ...props
+}: React.ComponentProps<typeof AvatarPrimitive.Fallback>) {
+  return (
+    <AvatarPrimitive.Fallback
+      className={cn(
+        "bg-muted flex size-full flex-row items-center justify-center rounded-full",
+        className,
+      )}
+      {...props}
+    />
+  );
+}
+
+export { Avatar, AvatarFallback, AvatarImage };

@@ -23,7 +23,9 @@ export function SectionHeader({
           onPress={onPress}
           className="flex-row items-center gap-0.5"
         >
-          <Text className="text-[12px] font-bold text-primary">{actionLabel}</Text>
+          <Text className="text-[12px] font-bold text-primary">
+            {actionLabel}
+          </Text>
           <AppIcon name="chevron-right" size={14} />
         </Pressable>
       ) : null}

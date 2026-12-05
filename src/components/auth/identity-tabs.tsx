@@ -1,4 +1,5 @@
-import { Pressable, Text, View } from "react-native";
+import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Text as ReusableText } from "@/components/ui/text";
 import { loginText } from "@/constants/auth";
 import { floatingShadow } from "@/theme/shadows";
 
@@ -20,32 +21,40 @@ export function IdentityTabs({
   disabled?: boolean;
 }) {
   return (
-    <View className="mb-5 flex-row rounded-2xl bg-secondary p-1" accessibilityRole="tablist">
-      {TABS.map((tab) => {
-        const selected = value === tab.key;
-
-        return (
-          <Pressable
-            key={tab.key}
-            accessibilityRole="tab"
-            accessibilityState={{ selected }}
-            disabled={disabled}
-            onPress={() => onChange(tab.key)}
-            className={`min-h-[38px] flex-1 items-center justify-center rounded-xl ${
-              selected ? "bg-card" : ""
-            }`}
-            style={selected ? floatingShadow : undefined}
-          >
-            <Text
-              className={`text-[13px] font-bold ${
-                selected ? "text-primary" : "text-muted-foreground"
+    <Tabs
+      value={value}
+      onValueChange={(nextValue) => onChange(nextValue as IdentityMethod)}
+      className="mb-5"
+    >
+      <TabsList
+        accessibilityLabel="Sign-in method"
+        className="h-auto w-full flex-row rounded-2xl bg-secondary p-1"
+      >
+        {TABS.map((tab) => {
+          const selected = value === tab.key;
+          return (
+            <TabsTrigger
+              key={tab.key}
+              value={tab.key}
+              accessibilityLabel={tab.label}
+              accessibilityState={{ selected }}
+              disabled={disabled}
+              className={`min-h-[38px] flex-1 rounded-xl border-0 px-2 py-2 ${
+                selected ? "bg-card" : "bg-transparent"
               }`}
+              style={selected ? floatingShadow : undefined}
             >
-              {tab.label}
-            </Text>
-          </Pressable>
-        );
-      })}
-    </View>
+              <ReusableText
+                className={`text-[13px] font-bold ${
+                  selected ? "text-primary" : "text-muted-foreground"
+                }`}
+              >
+                {tab.label}
+              </ReusableText>
+            </TabsTrigger>
+          );
+        })}
+      </TabsList>
+    </Tabs>
   );
 }

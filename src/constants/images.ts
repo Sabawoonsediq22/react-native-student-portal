@@ -21,6 +21,5 @@ export const images = {
   feesEmpty: require("../../assets/images/fees-empty.png"),
   feePaidSuccess: require("../../assets/images/fee-paid-success.png"),
 
-  avatarPlaceholder: require("../../assets/images/student-avatar-placeholder.png"),
   errorState: require("../../assets/images/error-state.png"),
 } as const;

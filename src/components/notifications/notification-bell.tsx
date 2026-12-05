@@ -15,7 +15,9 @@ export function NotificationBell() {
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={
-        count > 0 ? `Notifications, ${count} unread` : "Notifications, none unread"
+        count > 0
+          ? `Notifications, ${count} unread`
+          : "Notifications, none unread"
       }
       hitSlop={8}
       onPress={() => router.push("/notifications")}

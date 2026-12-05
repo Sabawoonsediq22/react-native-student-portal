@@ -54,7 +54,9 @@ export default function OnboardingScreen() {
     setPageIndex(nextIndex);
   };
 
-  const onMomentumScrollEnd = (event: NativeSyntheticEvent<NativeScrollEvent>) => {
+  const onMomentumScrollEnd = (
+    event: NativeSyntheticEvent<NativeScrollEvent>,
+  ) => {
     const nextIndex = Math.round(event.nativeEvent.contentOffset.x / width);
     if (nextIndex !== pageIndex) setPageIndex(nextIndex);
   };
@@ -79,7 +81,7 @@ export default function OnboardingScreen() {
   if (!ready) {
     return (
       <View className="flex-1 items-center justify-center bg-background">
-        <StatusBar style="dark" />
+        <StatusBar style="auto" />
         <Image
           source={images.schoolLogo}
           className="mb-4 h-14 w-14 rounded-full"
@@ -92,7 +94,7 @@ export default function OnboardingScreen() {
 
   return (
     <View className="flex-1 bg-background">
-      <StatusBar style="dark" />
+      <StatusBar style="auto" />
 
       {/* Soft ambient brand shapes behind the content */}
       <View pointerEvents="none" className="absolute inset-0">
@@ -119,7 +121,11 @@ export default function OnboardingScreen() {
           showsHorizontalScrollIndicator={false}
           keyExtractor={(item) => item.key}
           renderItem={renderItem}
-          getItemLayout={(_, index) => ({ length: width, offset: width * index, index })}
+          getItemLayout={(_, index) => ({
+            length: width,
+            offset: width * index,
+            index,
+          })}
           initialNumToRender={TOTAL_PAGES}
           windowSize={TOTAL_PAGES}
           onScroll={Animated.event(
@@ -139,7 +145,9 @@ export default function OnboardingScreen() {
               loading={isSaving}
               onPress={goNext}
               accessibilityHint={
-                isLastPage ? "Open the sign in screen" : "Go to the next onboarding step"
+                isLastPage
+                  ? "Open the sign in screen"
+                  : "Go to the next onboarding step"
               }
             />
           </View>

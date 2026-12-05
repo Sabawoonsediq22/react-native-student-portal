@@ -51,7 +51,7 @@ export default function LoginScreen() {
       queryClient.clear();
       router.replace("/");
     },
-    [queryClient, router]
+    [queryClient, router],
   );
 
   const sendCode = useCallback(async (email: string) => {
@@ -62,19 +62,19 @@ export default function LoginScreen() {
     async (email: string, code: string) => {
       await finishSignIn(await apiVerifyStudentCode(email, code));
     },
-    [finishSignIn]
+    [finishSignIn],
   );
 
   const signInWithStudentId = useCallback(
     async (studentId: string, password: string) => {
       await finishSignIn(await apiSignInWithPassword(studentId, password));
     },
-    [finishSignIn]
+    [finishSignIn],
   );
 
   return (
     <View className="flex-1 bg-background">
-      <StatusBar style="dark" />
+      <StatusBar style="auto" />
 
       {/* One soft glow and a faint sign-in illustration keep the background calm. */}
       <View pointerEvents="none" className="absolute inset-0">

@@ -1,5 +1,8 @@
 import { Animated, Image, Text, View } from "react-native";
-import type { OnboardingHighlight, OnboardingPage } from "@/constants/onboarding";
+import type {
+  OnboardingHighlight,
+  OnboardingPage,
+} from "@/constants/onboarding";
 import { onboardingText } from "@/constants/onboarding";
 import { floatingShadow } from "@/theme/shadows";
 
@@ -44,14 +47,24 @@ export function OnboardingSlide({
     extrapolate: "clamp",
   });
 
-  const heroSize = Math.min(width - 88, width >= 600 ? 360 : compact ? 236 : 300);
+  const heroSize = Math.min(
+    width - 88,
+    width >= 600 ? 360 : compact ? 236 : 300,
+  );
 
   return (
-    <View style={{ width, height: height > 0 ? height : undefined }} className="flex-1 px-6">
+    <View
+      style={{ width, height: height > 0 ? height : undefined }}
+      className="flex-1 px-6"
+    >
       <View className="w-full max-w-[480px] flex-1 self-center">
         <View className="flex-1 items-center justify-center">
           <Animated.View
-            style={{ width: heroSize, height: heroSize, transform: [{ scale: heroScale }] }}
+            style={{
+              width: heroSize,
+              height: heroSize,
+              transform: [{ scale: heroScale }],
+            }}
           >
             {/* Soft brand aura behind the student illustration */}
             <View className="absolute left-[7%] top-[7%] h-[86%] w-[86%] rounded-full bg-primary-soft" />
@@ -61,7 +74,9 @@ export function OnboardingSlide({
               source={page.image}
               style={{ width: heroSize, height: heroSize }}
               resizeMode="contain"
-              accessibilityLabel={onboardingText.illustrationAccessibilityLabel(page.title)}
+              accessibilityLabel={onboardingText.illustrationAccessibilityLabel(
+                page.title,
+              )}
             />
 
             <HighlightChip
@@ -111,14 +126,20 @@ type HighlightChipProps = {
 };
 
 /** Floating white pill that hints at a feature inside the illustration. */
-function HighlightChip({ highlight, positionClassName, rotate }: HighlightChipProps) {
+function HighlightChip({
+  highlight,
+  positionClassName,
+  rotate,
+}: HighlightChipProps) {
   return (
     <View
       className={`absolute ${positionClassName} flex-row items-center gap-1.5 rounded-full border border-border bg-card px-3 py-2`}
       style={[floatingShadow, { transform: [{ rotate }] }]}
     >
       <View className={`h-2 w-2 rounded-full ${highlight.dotClassName}`} />
-      <Text className="text-[12px] font-semibold text-foreground">{highlight.label}</Text>
+      <Text className="text-[12px] font-semibold text-foreground">
+        {highlight.label}
+      </Text>
     </View>
   );
 }

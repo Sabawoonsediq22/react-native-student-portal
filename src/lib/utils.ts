@@ -5,6 +5,13 @@ import type {
   ExamHistoryItem,
   FeeRow,
 } from "@/types";
+import { clsx, type ClassValue } from "clsx";
+import { twMerge } from "tailwind-merge";
+
+/** Merge utility classes while keeping the last supplied Tailwind value. */
+export function cn(...inputs: ClassValue[]): string {
+  return twMerge(clsx(inputs));
+}
 
 export type DateRange = { from?: string; to?: string };
 

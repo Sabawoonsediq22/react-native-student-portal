@@ -12,15 +12,20 @@
   --color-background: #fafafa;
   --color-foreground: #212121;
   --color-card: #ffffff;
+  --color-card-foreground: #212121;
   --color-border: #e8e8e8;
   --color-primary: #039FA8;
   --color-on-primary: #ffffff;
+  --color-primary-foreground: #ffffff;
   --color-primary-soft: #e4f5f6;
   --color-primary-muted: #bfe8ea;
   --color-secondary: #eff1f1;
+  --color-secondary-foreground: #212121;
   --color-muted: #ececef;
   --color-muted-foreground: #666666;
   --color-accent: #f9fafc;
+  --color-accent-foreground: #212121;
+  --color-ring: #039fa8;
   --color-input: #949494;
   --color-destructive: #da281b;
   --color-success: #178c42;
@@ -37,16 +42,13 @@
   --radius-full: 9999px;
 
   --font-sans: "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  --text-caption: 12px;
-  --text-caption--line-height: 16px;
-  --text-body: 14px;
-  --text-body--line-height: 20px;
-  --text-input: 16px;
-  --text-input--line-height: 24px;
-  --text-subtitle: 18px;
-  --text-subtitle--line-height: 24px;
-  --text-title: 20px;
-  --text-title--line-height: 28px;
+  /*
+   * NOTE: Do not add `--text-*` font-size tokens here for the custom type
+   * scale. Tailwind would auto-generate matching `text-*` utilities whose
+   * line-height comes through as a unitless number, which react-native-css
+   * treats as an em multiplier (e.g. caption line-height became 16 × 12px).
+   * The scale lives in the `@utility` blocks below instead.
+   */
 }
 
 /* The app can opt into the dark palette with NativeWind's `dark:` mode. */
@@ -54,15 +56,20 @@
   --color-background: #1a1a1a;
   --color-foreground: #f2f2f2;
   --color-card: #212121;
+  --color-card-foreground: #f2f2f2;
   --color-border: #2e2e2e;
   --color-primary: #12c9a6;
   --color-on-primary: #141414;
+  --color-primary-foreground: #141414;
   --color-primary-soft: #123537;
   --color-primary-muted: #1d5a5d;
   --color-secondary: #34373d;
+  --color-secondary-foreground: #f2f2f2;
   --color-muted: #2c2f35;
   --color-muted-foreground: #a6a6a6;
   --color-accent: #2f343c;
+  --color-accent-foreground: #f2f2f2;
+  --color-ring: #12c9a6;
   --color-input: #575757;
   --color-destructive: #f55347;
   --color-success: #4eda81;

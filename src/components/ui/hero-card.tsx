@@ -1,10 +1,5 @@
 import type { ReactNode } from "react";
-import {
-  Image,
-  Text,
-  View,
-  type ImageSourcePropType,
-} from "react-native";
+import { Image, Text, View, type ImageSourcePropType } from "react-native";
 import { Card } from "@/components/ui/card";
 
 type HeroCardProps = {

@@ -66,7 +66,9 @@ export function OtpInput({
 
   return (
     <View>
-      <Text className="mb-2 text-[13px] font-semibold text-foreground">{label}</Text>
+      <Text className="mb-2 text-[13px] font-semibold text-foreground">
+        {label}
+      </Text>
 
       <View className="flex-row gap-2">
         {digits.map((digit, index) => (

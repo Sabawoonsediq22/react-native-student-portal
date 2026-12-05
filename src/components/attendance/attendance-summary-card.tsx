@@ -12,7 +12,10 @@ const RING_STROKE = 8;
 const RING_RADIUS = (RING_SIZE - RING_STROKE) / 2;
 const RING_CIRCUMFERENCE = 2 * Math.PI * RING_RADIUS;
 
-type ChipTone = Extract<BadgeTone, "success" | "destructive" | "warning" | "neutral">;
+type ChipTone = Extract<
+  BadgeTone,
+  "success" | "destructive" | "warning" | "neutral"
+>;
 
 const CHIP_CLASSES: Record<
   ChipTone,
@@ -118,7 +121,11 @@ export function AttendanceSummaryCard({
           accessibilityValue={{ min: 0, max: 100, now: clamped }}
           className="relative h-20 w-20 shrink-0"
         >
-          <Svg width={RING_SIZE} height={RING_SIZE} viewBox={`0 0 ${RING_SIZE} ${RING_SIZE}`}>
+          <Svg
+            width={RING_SIZE}
+            height={RING_SIZE}
+            viewBox={`0 0 ${RING_SIZE} ${RING_SIZE}`}
+          >
             <Circle
               cx={RING_SIZE / 2}
               cy={RING_SIZE / 2}
@@ -165,8 +172,16 @@ export function AttendanceSummaryCard({
           </Text>
 
           <View className="flex-row flex-wrap gap-1.5">
-            <StatusChip label="Present" value={summary.present} tone="success" />
-            <StatusChip label="Absent" value={summary.absent} tone="destructive" />
+            <StatusChip
+              label="Present"
+              value={summary.present}
+              tone="success"
+            />
+            <StatusChip
+              label="Absent"
+              value={summary.absent}
+              tone="destructive"
+            />
             <StatusChip label="Late" value={summary.late} tone="warning" />
             {summary.unknown > 0 ? (
               <StatusChip

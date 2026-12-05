@@ -1,6 +1,7 @@
 import { useState } from "react";
-import { Text, TextInput, View, type TextInputProps } from "react-native";
+import { Text, View, type TextInputProps } from "react-native";
 import { FieldError } from "@/components/ui/field-error";
+import { Input } from "@/components/ui/input";
 import { brandColors } from "@/theme";
 
 type TextFieldProps = TextInputProps & {
@@ -34,18 +35,20 @@ export function TextField({
 
   return (
     <View>
-      <Text className="mb-2 text-[13px] font-semibold text-foreground">{label}</Text>
+      <Text className="mb-2 text-[13px] font-semibold text-foreground">
+        {label}
+      </Text>
 
       <View
         className={`min-h-[54px] flex-row items-center rounded-2xl border bg-card px-4 ${borderClass}`}
       >
-        <TextInput
+        <Input
           {...inputProps}
           accessibilityLabel={label}
           accessibilityHint={error ?? accessibilityHint}
           placeholderTextColor={brandColors.inputPlaceholder}
           cursorColor={brandColors.primary}
-          className="min-w-0 flex-1 py-3.5 text-[16px] text-foreground"
+          className="h-auto min-h-[54px] min-w-0 flex-1 border-0 bg-transparent px-0 py-3.5 text-input text-foreground shadow-none sm:h-auto"
           onFocus={(event) => {
             setFocused(true);
             onFocus?.(event);

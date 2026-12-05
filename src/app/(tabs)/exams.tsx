@@ -1,12 +1,10 @@
 import { useMemo, useState } from "react";
 import { useRouter } from "expo-router";
 import { Text, View } from "react-native";
-import { NotificationBell } from "@/components/notifications/notification-bell";
+import { AppIcon } from "@/components/ui/app-icon";
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
-import { HeroCard } from "@/components/ui/hero-card";
 import { Screen } from "@/components/ui/screen";
-import { ScreenHeader } from "@/components/ui/screen-header";
 import { SegmentedControl } from "@/components/ui/segmented-control";
 import {
   EmptyState,
@@ -14,17 +12,14 @@ import {
   InlineError,
   LoadingState,
 } from "@/components/ui/state-views";
+import { PageHeader } from "@/components/student/page-header";
 import { images } from "@/constants/images";
 import { useStudentExams } from "@/hooks/use-student-data";
 import { examResultDisplay } from "@/lib/status";
-import {
-  formatDateRange,
-  formatPercent,
-  matchesExamFilter,
-} from "@/lib/utils";
+import { formatDateRange, formatPercent, matchesExamFilter } from "@/lib/utils";
 import type { ExamFilter } from "@/types";
 
-const FILTER_OPTIONS: { value: ExamFilter; label: string }[] = [
+const filters: { value: ExamFilter; label: string }[] = [
   { value: "upcoming", label: "Upcoming" },
   { value: "results", label: "Results" },
   { value: "all", label: "All" },
@@ -32,150 +27,123 @@ const FILTER_OPTIONS: { value: ExamFilter; label: string }[] = [
 
 export default function ExamsScreen() {
   const router = useRouter();
-  const [filter, setFilter] = useState<ExamFilter>("all");
-
+  const [filter, setFilter] = useState<ExamFilter>("upcoming");
   const query = useStudentExams();
-  const exams = useMemo(() => query.data ?? [], [query.data]);
-  const filteredExams = useMemo(
-    () => exams.filter((item) => matchesExamFilter(item, filter)),
-    [exams, filter]
+  const exams = query.data ?? [];
+  const filtered = useMemo(
+    () => exams.filter((exam) => matchesExamFilter(exam, filter)),
+    [exams, filter],
   );
-
-  const emptyCopy =
-    filter === "upcoming"
-      ? {
-          title: "No upcoming exams",
-          description: "New exams will appear here once you are added to the roster.",
-        }
-      : filter === "results"
-        ? {
-            title: "No published results",
-            description: "Results will appear here after the administration publishes them.",
-          }
-        : {
-            title: "No exams yet",
-            description: "Your exam timeline will appear here once exams are assigned.",
-          };
-
+  const emptyTitle =
+    filter === "results" ? "No results published" : "Nothing to show yet";
+  const emptyDescription =
+    filter === "results"
+      ? "Published results will appear here."
+      : "New exam records will appear here when available.";
   return (
     <Screen
       refreshing={query.isFetching}
-      onRefresh={() => {
-        void query.refetch();
-      }}
+      onRefresh={() => void query.refetch()}
     >
-      <ScreenHeader
-        eyebrow="Student portal"
+      <PageHeader
         title="Exams"
-        description="Your exam timeline"
-        action={<NotificationBell />}
+        description="Your schedule and published results."
       />
-
       <SegmentedControl
         accessibilityLabel="Exam filter"
-        options={FILTER_OPTIONS}
+        options={filters}
         value={filter}
         onChange={setFilter}
       />
-
-      <View className="mt-4">
+      <View className="mt-6">
         {query.isPending ? (
-          <LoadingState label="Loading your exams…" />
-        ) : query.isError && exams.length === 0 ? (
+          <LoadingState label="Loading your exams..." />
+        ) : null}
+        {query.isError && exams.length === 0 ? (
           <ErrorState
             title="Couldn't load exams"
-            onRetry={() => {
-              void query.refetch();
-            }}
+            onRetry={() => void query.refetch()}
           />
-        ) : exams.length === 0 ? (
+        ) : null}
+        {!query.isPending && !query.isError && exams.length === 0 ? (
           <EmptyState
             image={images.examsEmpty}
-            title={emptyCopy.title}
-            description={emptyCopy.description}
+            title="No exams yet"
+            description="Your exam schedule and results will appear here."
             actionLabel="Refresh"
-            onAction={() => {
-              void query.refetch();
-            }}
+            onAction={() => void query.refetch()}
           />
-        ) : (
+        ) : null}
+        {exams.length > 0 ? (
           <>
             {query.isError ? (
               <View className="mb-4">
                 <InlineError
-                  message="Showing your last loaded exams. Refresh to try again."
-                  onRetry={() => {
-                    void query.refetch();
-                  }}
+                  message="Showing your last loaded exams."
+                  onRetry={() => void query.refetch()}
                 />
               </View>
             ) : null}
-
-            <HeroCard
-              image={images.examsHero}
-              kicker="Exam timeline"
-              title={`${exams.length} ${exams.length === 1 ? "exam" : "exams"} on record`}
-              description="Scheduled papers and published results, together."
-              accessibilityLabel="Stack of exam papers with a result ribbon"
-            />
-
-            {filteredExams.length === 0 ? (
-              <View className="mt-5">
-                <EmptyState
-                  image={images.examsEmpty}
-                  title={emptyCopy.title}
-                  description={emptyCopy.description}
-                />
-              </View>
+            <View className="mb-4 flex-row items-center justify-between">
+              <Text className="text-subtitle text-foreground">
+                {filtered.length} {filtered.length === 1 ? "record" : "records"}
+              </Text>
+              <Text className="text-caption text-muted-foreground">
+                Tap for details
+              </Text>
+            </View>
+            {!filtered.length ? (
+              <EmptyState
+                image={images.examsEmpty}
+                title={emptyTitle}
+                description={emptyDescription}
+              />
             ) : (
-              <View className="mt-5 gap-3">
-                {filteredExams.map((item) => {
-                  const result = examResultDisplay(item);
+              <View className="gap-3">
+                {filtered.map((exam) => {
+                  const result = examResultDisplay(exam);
                   return (
                     <Card
-                      key={item.examId}
+                      key={exam.examId}
                       onPress={() =>
                         router.push({
                           pathname: "/exam-detail/[id]",
-                          params: { id: item.examId },
+                          params: { id: exam.examId },
                         })
                       }
-                      accessibilityLabel={`Open ${item.title} details`}
-                      accessibilityHint="Opens the exam result screen"
+                      accessibilityLabel={`Open ${exam.title}`}
+                      className="p-0"
                     >
-                      <View className="flex-row items-start justify-between gap-3">
-                        <View className="flex-1">
-                          <Text className="text-[10px] font-bold uppercase tracking-[0.8px] text-primary">
-                            {item.examType}
-                          </Text>
-                          <Text className="mt-1 text-[15px] font-bold leading-[21px] text-foreground">
-                            {item.title}
-                          </Text>
+                      <View className="flex-row">
+                        <View className="w-1.5 bg-primary" />
+                        <View className="flex-1 p-4">
+                          <View className="flex-row items-start gap-3">
+                            <View className="flex-1">
+                              <Text className="text-[11px] font-bold uppercase tracking-[1px] text-primary">
+                                {exam.examType}
+                              </Text>
+                              <Text className="mt-1 text-[17px] font-extrabold leading-[22px] text-foreground">
+                                {exam.title}
+                              </Text>
+                              <Text className="mt-2 text-caption text-muted-foreground">
+                                {formatDateRange(exam.startDate, exam.endDate)}
+                              </Text>
+                            </View>
+                            <Badge label={result.label} tone={result.tone} />
+                          </View>
+                          <View className="mt-4 flex-row items-center justify-between border-t border-border pt-3">
+                            <Text className="text-caption font-semibold text-muted-foreground">
+                              {exam.result
+                                ? `${formatPercent(exam.result.percent)} · ${exam.result.grade ?? "No grade"}`
+                                : (exam.term ?? "View exam details")}
+                            </Text>
+                            <AppIcon
+                              name="arrow-right"
+                              size={17}
+                              color="#039FA8"
+                            />
+                          </View>
                         </View>
-                        <Badge label={result.label} tone={result.tone} />
-                      </View>
-
-                      <Text className="mt-2 text-[12px] text-muted-foreground">
-                        {formatDateRange(item.startDate, item.endDate)}
-                        {item.term ? ` · ${item.term}` : ""}
-                      </Text>
-                      {item.program ? (
-                        <Text className="mt-0.5 text-[11px] text-muted-foreground">
-                          {item.program}
-                        </Text>
-                      ) : null}
-
-                      <View className="mt-3 flex-row items-center justify-between border-t border-border pt-3">
-                        <Text className="text-[12px] font-semibold text-foreground">
-                          {item.result
-                            ? `${formatPercent(item.result.percent)} · ${
-                                item.result.grade ?? "No grade"
-                              }`
-                            : "Result pending"}
-                        </Text>
-                        <Text className="text-[11px] font-bold text-primary">
-                          View details
-                        </Text>
                       </View>
                     </Card>
                   );
@@ -183,7 +151,7 @@ export default function ExamsScreen() {
               </View>
             )}
           </>
-        )}
+        ) : null}
       </View>
     </Screen>
   );

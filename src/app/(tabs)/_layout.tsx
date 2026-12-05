@@ -41,7 +41,7 @@ export default function TabsLayout() {
   if (checkingSession) {
     return (
       <View className="flex-1 items-center justify-center bg-background">
-        <StatusBar style="dark" />
+        <StatusBar style="auto" />
         <ActivityIndicator color={brandColors.primary} />
       </View>
     );

@@ -1,60 +1,63 @@
-import {
-  ArrowLeft,
-  CalendarDays,
-  Bell,
-  ChevronRight,
-  CircleCheck,
-  CircleQuestionMark,
-  CircleUserRound,
-  CircleX,
-  Clock,
-  FileText,
-  House,
-  Minus,
-  TriangleAlert,
-  Wallet,
-  type LucideIcon,
-} from "lucide-react-native";
+import type { LucideIcon } from "lucide-react-native";
+import ArrowLeft from "lucide-react-native/icons/arrow-left";
+import ArrowRight from "lucide-react-native/icons/arrow-right";
+import Bell from "lucide-react-native/icons/bell";
+import CalendarDays from "lucide-react-native/icons/calendar-days";
+import Check from "lucide-react-native/icons/check";
+import ChevronRight from "lucide-react-native/icons/chevron-right";
+import CircleCheck from "lucide-react-native/icons/circle-check";
+import CircleExclamationPoint from "lucide-react-native/icons/circle-exclamation-point";
+import CircleUserRound from "lucide-react-native/icons/circle-user-round";
+import CircleX from "lucide-react-native/icons/circle-x";
+import Clock from "lucide-react-native/icons/clock";
+import FileText from "lucide-react-native/icons/file-text";
+import GraduationCap from "lucide-react-native/icons/graduation-cap";
+import House from "lucide-react-native/icons/house";
+import Info from "lucide-react-native/icons/info";
+import Mail from "lucide-react-native/icons/mail";
+import Minus from "lucide-react-native/icons/minus";
+import UserRound from "lucide-react-native/icons/user-round";
+import Wallet from "lucide-react-native/icons/wallet";
 import { brandColors } from "@/theme";
 
-/**
- * Semantic icon registry. Screens reference intent ("present", "fees") rather
- * than glyph names, so the underlying icon set stays swappable in one place.
- */
-const iconRegistry = {
+const iconNames = {
   home: House,
   calendar: CalendarDays,
   exams: FileText,
   fees: Wallet,
   profile: CircleUserRound,
   bell: Bell,
-  alert: TriangleAlert,
+  alert: CircleExclamationPoint,
   present: CircleCheck,
   absent: CircleX,
   late: Clock,
-  unknown: CircleQuestionMark,
+  unknown: Info,
   empty: Minus,
+  check: Check,
   back: ArrowLeft,
+  "arrow-right": ArrowRight,
   "chevron-right": ChevronRight,
-} satisfies Record<string, LucideIcon>;
+  person: UserRound,
+  mail: Mail,
+  school: GraduationCap,
+} as const satisfies Record<string, LucideIcon>;
 
-export type IconName = keyof typeof iconRegistry;
+export type IconName = keyof typeof iconNames;
 
 type AppIconProps = {
   name: IconName;
   size?: number;
   color?: string;
-  /** Lucide stroke weight; raise it to signal an active state. */
-  strokeWidth?: number;
+  active?: boolean;
 };
 
-/** Central Lucide wrapper so screens never scatter icon names. */
+/** Central icon registry keeps semantic names independent of the icon library. */
 export function AppIcon({
   name,
   size = 20,
   color = brandColors.primary,
-  strokeWidth = 2,
+  active = false,
 }: AppIconProps) {
-  const Icon = iconRegistry[name];
-  return <Icon size={size} color={color} strokeWidth={strokeWidth} />;
+  const Icon = iconNames[name];
+  return <Icon size={size} color={color} strokeWidth={active ? 2.5 : 2} />;
 }

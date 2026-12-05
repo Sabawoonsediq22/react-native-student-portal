@@ -51,7 +51,7 @@ export default function NotificationsScreen() {
         ? "/fees"
         : item.target === "exams"
           ? "/exams"
-          : "/attendance"
+          : "/attendance",
     );
   };
 

@@ -1,8 +1,17 @@
 import type { ReactNode } from "react";
 import { Pressable, View } from "react-native";
+import {
+  Card as ReusableCard,
+  CardContent,
+  CardDescription,
+  CardFooter,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card-base";
 import { brandColors } from "@/theme";
+import { cn } from "@/lib/utils";
 
-const CARD_BASE = "rounded-2xl border border-border bg-card p-4";
+export { CardContent, CardDescription, CardFooter, CardHeader, CardTitle };
 
 type CardProps = {
   children: ReactNode;
@@ -12,7 +21,7 @@ type CardProps = {
   accessibilityHint?: string;
 };
 
-/** Flat surface with an optional pressable variant for tappable tiles. */
+/** Attendly surface built on the React Native Reusables card primitive. */
 export function Card({
   children,
   className,
@@ -20,25 +29,29 @@ export function Card({
   accessibilityLabel,
   accessibilityHint,
 }: CardProps) {
-  const resolvedClassName = className
-    ? `${CARD_BASE} ${className}`
-    : CARD_BASE;
+  const innerClassName = cn("p-4", className);
+  const content = onPress ? (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={accessibilityLabel}
+      accessibilityHint={accessibilityHint}
+      android_ripple={{ color: brandColors.primarySoft }}
+      onPress={onPress}
+      className={innerClassName}
+    >
+      {children}
+    </Pressable>
+  ) : (
+    <View className={innerClassName}>{children}</View>
+  );
 
-  if (onPress) {
-    return (
-      <Pressable
-        accessibilityRole="button"
-        accessibilityLabel={accessibilityLabel}
-        accessibilityHint={accessibilityHint}
-        android_ripple={{ color: brandColors.primarySoft }}
-        onPress={onPress}
-        style={({ pressed }) => ({ opacity: pressed ? 0.85 : 1 })}
-        className={resolvedClassName}
-      >
-        {children}
-      </Pressable>
-    );
-  }
-
-  return <View className={resolvedClassName}>{children}</View>;
+  return (
+    <ReusableCard
+      className={cn(
+        "overflow-hidden rounded-2xl border-border bg-card p-0 shadow-none",
+      )}
+    >
+      {content}
+    </ReusableCard>
+  );
 }
