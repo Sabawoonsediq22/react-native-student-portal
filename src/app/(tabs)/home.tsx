@@ -178,7 +178,7 @@ export default function HomeScreen() {
           <Text className="mb-3 text-subtitle text-foreground">
             At a glance
           </Text>
-          <View className="mb-7 flex-row gap-2">
+          <View className="mb-6 flex-row gap-3">
             <StatTile label="Present" value={attendanceSummary.present} />
             <StatTile
               label="Due"
@@ -190,7 +190,7 @@ export default function HomeScreen() {
             <StatTile label="Exams" value={exams.data?.length ?? 0} />
           </View>
           <Text className="mb-3 text-subtitle text-foreground">Explore</Text>
-          <View className="mb-7 flex-row gap-2">
+          <View className="mb-6 flex-row gap-3">
             {destinations.map((destination) => (
               <Pressable
                 key={destination.label}

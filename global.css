@@ -42,6 +42,13 @@
   --radius-full: 9999px;
 
   --font-sans: "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+
+  /*
+   * React Native's default root size is 14px, so Tailwind's default
+   * `--spacing: 0.25rem` resolves to 3.5dp. Pin the spacing unit to 4dp so
+   * every padding/gap/margin lands on the standard 4dp grid (8/12/16/24...).
+   */
+  --spacing: 4px;
   /*
    * NOTE: Do not add `--text-*` font-size tokens here for the custom type
    * scale. Tailwind would auto-generate matching `text-*` utilities whose
