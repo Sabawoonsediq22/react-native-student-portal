@@ -1,11 +1,9 @@
 import { useMemo, useState } from "react";
-import { Text, View } from "react-native";
+import { Modal, Pressable, Text, View } from "react-native";
 import { AppIcon } from "@/components/ui/app-icon";
-import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
 import { Screen } from "@/components/ui/screen";
-import { SegmentedControl } from "@/components/ui/segmented-control";
 import {
   EmptyState,
   ErrorState,
@@ -15,45 +13,36 @@ import {
 import { PageHeader } from "@/components/student/page-header";
 import { StatTile } from "@/components/student/stat-tile";
 import { images } from "@/constants/images";
-import { useStudentAttendance } from "@/hooks/use-student-data";
+import {
+  useStudentAttendance,
+  useStudentMe,
+} from "@/hooks/use-student-data";
 import {
   attendanceStatusDisplay,
   attendanceStatusIcon,
   statusColor,
 } from "@/lib/status";
-import {
-  buildWeekStrip,
-  computeAttendanceSummary,
-  formatDate,
-  getLast30DayRange,
-  getMonthRange,
-  groupAttendanceByMonth,
-  type DateRange,
-} from "@/lib/utils";
-import type { AttendanceRangeKey } from "@/types";
-
-const ranges: { value: AttendanceRangeKey; label: string }[] = [
-  { value: "month", label: "This month" },
-  { value: "last30", label: "Last 30 days" },
-  { value: "all", label: "All time" },
-];
+import { computeAttendanceSummary, formatDate } from "@/lib/utils";
+import type { AttendanceRow } from "@/types";
 
 export default function AttendanceScreen() {
-  const [rangeKey, setRangeKey] = useState<AttendanceRangeKey>("month");
-  const range = useMemo<DateRange>(
+  const [selectedClassId, setSelectedClassId] = useState<string | null>(null);
+  const [classPickerOpen, setClassPickerOpen] = useState(false);
+  const studentQuery = useStudentMe();
+  const classes = studentQuery.data?.classes ?? [];
+  const selectedClass =
+    classes.find((item) => item.id === selectedClassId) ?? classes[0];
+  const query = useStudentAttendance({});
+  const rows = useMemo(
     () =>
-      rangeKey === "month"
-        ? getMonthRange()
-        : rangeKey === "last30"
-          ? getLast30DayRange()
-          : {},
-    [rangeKey],
+      selectedClass
+        ? (query.data ?? []).filter(
+            (row) => row.className === selectedClass.name,
+          )
+        : [],
+    [query.data, selectedClass],
   );
-  const query = useStudentAttendance(range);
-  const rows = query.data ?? [];
   const summary = useMemo(() => computeAttendanceSummary(rows), [rows]);
-  const week = useMemo(() => buildWeekStrip(rows), [rows]);
-  const groups = useMemo(() => groupAttendanceByMonth(rows), [rows]);
 
   return (
     <Screen
@@ -64,12 +53,86 @@ export default function AttendanceScreen() {
         title="Attendance"
         description="Keep an eye on your class presence."
       />
-      <SegmentedControl
-        accessibilityLabel="Attendance date range"
-        options={ranges}
-        value={rangeKey}
-        onChange={setRangeKey}
-      />
+      {studentQuery.isPending ? (
+        <LoadingState label="Loading your classes..." />
+      ) : null}
+      {studentQuery.isError && classes.length === 0 ? (
+        <ErrorState
+          title="Couldn't load your classes"
+          onRetry={() => void studentQuery.refetch()}
+        />
+      ) : null}
+      {!studentQuery.isPending && !studentQuery.isError && classes.length === 0 ? (
+        <EmptyState
+          image={images.attendanceEmpty}
+          title="No classes enrolled"
+          description="Your attendance will appear here once you are enrolled in a class."
+        />
+      ) : null}
+      {classes.length > 0 && selectedClass ? (
+        <>
+          <Text className="mb-2 text-caption font-semibold text-muted-foreground">
+            Class
+          </Text>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={`Choose class. Selected: ${selectedClass.name}`}
+            accessibilityState={{ expanded: classPickerOpen }}
+            onPress={() => setClassPickerOpen(true)}
+            className="min-h-12 flex-row items-center justify-between rounded-2xl border border-border bg-card px-4"
+          >
+            <Text className="text-body font-semibold text-foreground">
+              {selectedClass.name}
+            </Text>
+            <View style={{ transform: [{ rotate: "90deg" }] }}>
+              <AppIcon name="chevron-right" size={18} color="#039FA8" />
+            </View>
+          </Pressable>
+          <Modal
+            visible={classPickerOpen}
+            transparent
+            animationType="fade"
+            onRequestClose={() => setClassPickerOpen(false)}
+          >
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel="Close class picker"
+              onPress={() => setClassPickerOpen(false)}
+              className="flex-1 justify-center bg-black/40 px-6"
+            >
+              <Pressable
+                onPress={(event) => event.stopPropagation()}
+                className="rounded-2xl bg-card p-4"
+              >
+                <Text className="mb-3 text-subtitle text-foreground">
+                  Select a class
+                </Text>
+                {classes.map((item) => {
+                  const isSelected = item.id === selectedClass.id;
+                  return (
+                    <Pressable
+                      key={item.id}
+                      accessibilityRole="button"
+                      accessibilityState={{ selected: isSelected }}
+                      onPress={() => {
+                        setSelectedClassId(item.id);
+                        setClassPickerOpen(false);
+                      }}
+                      className={`min-h-12 justify-center rounded-xl px-3 ${isSelected ? "bg-primary-soft" : ""}`}
+                    >
+                      <Text
+                        className={`text-body ${isSelected ? "font-bold text-primary" : "text-foreground"}`}
+                      >
+                        {item.name}
+                      </Text>
+                    </Pressable>
+                  );
+                })}
+              </Pressable>
+            </Pressable>
+          </Modal>
+        </>
+      ) : null}
       <View className="mt-6">
         {query.isPending ? (
           <LoadingState label="Loading your attendance..." />
@@ -80,11 +143,11 @@ export default function AttendanceScreen() {
             onRetry={() => void query.refetch()}
           />
         ) : null}
-        {!query.isPending && !query.isError && rows.length === 0 ? (
+        {!query.isPending && !query.isError && rows.length === 0 && selectedClass ? (
           <EmptyState
             image={images.attendanceEmpty}
-            title="No attendance yet"
-            description="Your daily records will appear here once your class is marked."
+            title="No attendance for this class"
+            description={`Attendance records for ${selectedClass.name} will appear here once your class is marked.`}
             actionLabel="Refresh"
             onAction={() => void query.refetch()}
           />
@@ -99,7 +162,7 @@ export default function AttendanceScreen() {
                 />
               </View>
             ) : null}
-            <Card className="mb-4 bg-primary">
+            <Card className="bg-primary">
               <View className="flex-row items-start justify-between">
                 <View>
                   <Text className="text-[11px] font-bold uppercase tracking-[1.2px] text-on-primary opacity-80">
@@ -122,7 +185,7 @@ export default function AttendanceScreen() {
                 indicatorClassName="bg-card"
               />
             </Card>
-            <View className="mb-6 flex-row gap-2">
+            <View className="my-6 flex-row gap-2">
               <StatTile
                 label="Present"
                 value={summary.present}
@@ -139,75 +202,54 @@ export default function AttendanceScreen() {
                 valueClassName="text-warning"
               />
             </View>
-            <Card className="mb-7">
-              <Text className="text-[12px] font-bold text-foreground">
-                Last 7 days
-              </Text>
-              <View className="mt-4 flex-row justify-between">
-                {week.map((day) => {
-                  const display = day.status
-                    ? attendanceStatusDisplay(day.status)
-                    : null;
-                  return (
-                    <View key={day.iso} className="items-center">
-                      <Text className="text-[11px] font-semibold text-muted-foreground">
-                        {day.label}
-                      </Text>
-                      <View className="mt-2 h-9 w-9 items-center justify-center rounded-full bg-secondary">
-                        {day.status && display ? (
-                          <AppIcon
-                            name={attendanceStatusIcon(day.status)}
-                            size={17}
-                            color={statusColor(display.tone)}
-                          />
-                        ) : (
-                          <Text className="text-[12px] text-muted-foreground">
-                            –
-                          </Text>
-                        )}
-                      </View>
-                    </View>
-                  );
-                })}
-              </View>
-            </Card>
-            {groups.map((group) => (
-              <View key={group.key} className="mb-6">
-                <Text className="mb-3 text-[12px] font-bold uppercase tracking-[1px] text-muted-foreground">
-                  {group.label}
-                </Text>
-                <View className="gap-2">
-                  {group.rows.map((row) => {
-                    const display = attendanceStatusDisplay(row.status);
-                    return (
-                      <Card key={row.id} className="py-3">
-                        <View className="flex-row items-center gap-3">
-                          <View className="h-10 w-10 items-center justify-center rounded-full bg-secondary">
-                            <AppIcon
-                              name={attendanceStatusIcon(row.status)}
-                              size={19}
-                              color={statusColor(display.tone)}
-                            />
-                          </View>
-                          <View className="flex-1">
-                            <Text className="text-body font-bold text-foreground">
-                              {row.className}
-                            </Text>
-                            <Text className="mt-0.5 text-caption text-muted-foreground">
-                              {formatDate(row.date, "long")}
-                            </Text>
-                          </View>
-                          <Badge label={display.label} tone={display.tone} />
-                        </View>
-                      </Card>
-                    );
-                  })}
-                </View>
-              </View>
-            ))}
+            <ClassStrip rows={rows} />
           </>
         ) : null}
       </View>
     </Screen>
+  );
+}
+
+function ClassStrip({ rows }: { rows: AttendanceRow[] }) {
+  const sortedRows = useMemo(
+    () => [...rows].sort((first, second) => second.date.localeCompare(first.date)),
+    [rows],
+  );
+
+  return (
+    <Card>
+      <Text className="text-[12px] font-bold text-foreground">
+        Class attendance
+      </Text>
+      <View className="mt-3">
+        {sortedRows.map((row) => {
+          const display = attendanceStatusDisplay(row.status);
+          return (
+            <View
+              key={row.id}
+              accessibilityLabel={`${formatDate(row.date, "short")}: ${display.label}`}
+              className="flex-row items-center gap-3 border-t border-border py-3"
+            >
+              <View className="h-9 w-9 items-center justify-center rounded-full bg-secondary">
+                <AppIcon
+                  name={attendanceStatusIcon(row.status)}
+                  size={17}
+                  color={statusColor(display.tone)}
+                />
+              </View>
+              <Text className="flex-1 text-caption font-semibold text-foreground">
+                {formatDate(row.date, "medium")}
+              </Text>
+              <Text
+                className="text-caption font-bold"
+                style={{ color: statusColor(display.tone) }}
+              >
+                {display.label}
+              </Text>
+            </View>
+          );
+        })}
+      </View>
+    </Card>
   );
 }

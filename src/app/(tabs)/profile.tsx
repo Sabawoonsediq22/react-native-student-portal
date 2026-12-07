@@ -68,7 +68,7 @@ export default function ProfileScreen() {
               />
             </View>
           ) : null}
-          <Card className="mb-6 bg-primary">
+          <Card className="bg-primary">
             <View className="flex-row items-center gap-4">
               <Avatar
                 alt={`${student.name} profile photo`}
@@ -97,6 +97,7 @@ export default function ProfileScreen() {
               </View>
             </View>
           </Card>
+          <View className="mt-6">
           <ProfileSection
             title="Personal"
             icon="person"
@@ -123,6 +124,7 @@ export default function ProfileScreen() {
                 : [["Classes", "No classes assigned yet"]]
             }
           />
+          </View>
           <View className="mt-2">
             <Button
               label={signOut.isPending ? "Signing out..." : "Sign out"}

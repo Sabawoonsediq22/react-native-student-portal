@@ -10,7 +10,7 @@ type SegmentedControlProps<T extends string> = {
   accessibilityLabel: string;
 };
 
-/** Accessible single-choice filter built on React Native Reusables tabs. */
+/** Accessible, compact single-choice control built on Reusables tabs. */
 export function SegmentedControl<T extends string>({
   options,
   value,
@@ -24,21 +24,23 @@ export function SegmentedControl<T extends string>({
       accessibilityLabel={accessibilityLabel}
       className="w-full"
     >
-      <TabsList className="h-auto w-full flex-row rounded-full bg-secondary p-1">
+      <TabsList className="h-auto w-full flex-row rounded-2xl bg-secondary p-1.5">
         {options.map((option) => (
           <TabsTrigger
             key={option.value}
             value={option.value}
             accessibilityLabel={option.label}
             accessibilityState={{ selected: value === option.value }}
-            className={`min-h-10 flex-1 rounded-full border-0 px-2 py-2 shadow-none ${
-              value === option.value ? "bg-primary" : "bg-transparent"
+            className={`min-h-11 flex-1 rounded-xl border px-2.5 py-2 shadow-none ${
+              value === option.value
+                ? "border-border/60 bg-card shadow-sm shadow-black/10"
+                : "border-transparent bg-transparent"
             }`}
           >
             <Text
-              className={`text-caption font-bold ${
+              className={`text-caption ${
                 value === option.value
-                  ? "text-on-primary"
+                  ? "font-bold text-primary"
                   : "text-muted-foreground"
               }`}
             >

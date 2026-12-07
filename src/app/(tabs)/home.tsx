@@ -103,26 +103,39 @@ export default function HomeScreen() {
   return (
     <Screen refreshing={fetching} onRefresh={() => void refresh()}>
       <View className="mb-6 flex-row items-center gap-3">
-        <Avatar
-          alt={`${student?.name ?? "Student"} profile photo`}
-          className="h-12 w-12 bg-primary-soft"
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel="Open profile"
+          onPress={() => router.push("/profile")}
         >
-          {student?.avatar ? (
-            <AvatarImage source={{ uri: student.avatar }} />
-          ) : null}
-          <AvatarFallback className="bg-primary-soft">
-            <UiText className="text-sm font-bold text-primary">
-              {getInitials(student?.name ?? "Student")}
-            </UiText>
-          </AvatarFallback>
-        </Avatar>
+          <Avatar
+            alt={`${student?.name ?? "Student"} profile photo`}
+            className="h-12 w-12 bg-primary-soft"
+          >
+            {student?.avatar ? (
+              <AvatarImage source={{ uri: student.avatar }} />
+            ) : null}
+            <AvatarFallback className="bg-primary-soft">
+              <UiText className="text-sm font-bold text-primary">
+                {getInitials(student?.name ?? "Student")}
+              </UiText>
+            </AvatarFallback>
+          </Avatar>
+        </Pressable>
         <View className="flex-1">
           <Text className="text-[11px] font-bold uppercase tracking-[1.1px] text-primary">
             {getGreeting()}
           </Text>
-          <Text className="mt-1 text-[25px] font-extrabold leading-[30px] tracking-[-.8px] text-foreground">
-            {firstName}
-          </Text>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="Open profile"
+            onPress={() => router.push("/profile")}
+            className="self-start"
+          >
+            <Text className="mt-1 text-[25px] font-extrabold leading-[30px] tracking-[-.8px] text-foreground">
+              {firstName}
+            </Text>
+          </Pressable>
         </View>
         <Pressable
           accessibilityRole="button"
@@ -175,10 +188,7 @@ export default function HomeScreen() {
               indicatorClassName="bg-card"
             />
           </Card>
-          <Text className="mb-3 text-subtitle text-foreground">
-            At a glance
-          </Text>
-          <View className="mb-6 flex-row gap-3">
+          <View className="my-6 flex-row gap-3">
             <StatTile label="Present" value={attendanceSummary.present} />
             <StatTile
               label="Due"

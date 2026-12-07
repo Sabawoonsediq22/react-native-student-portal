@@ -20,14 +20,14 @@ import { formatDateRange, formatPercent, matchesExamFilter } from "@/lib/utils";
 import type { ExamFilter } from "@/types";
 
 const filters: { value: ExamFilter; label: string }[] = [
+  { value: "all", label: "All" },
   { value: "upcoming", label: "Upcoming" },
   { value: "results", label: "Results" },
-  { value: "all", label: "All" },
 ];
 
 export default function ExamsScreen() {
   const router = useRouter();
-  const [filter, setFilter] = useState<ExamFilter>("upcoming");
+  const [filter, setFilter] = useState<ExamFilter>("all");
   const query = useStudentExams();
   const exams = query.data ?? [];
   const filtered = useMemo(

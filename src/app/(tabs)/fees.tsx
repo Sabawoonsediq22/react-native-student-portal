@@ -98,7 +98,7 @@ export default function FeesScreen() {
                 />
               </View>
             ) : null}
-            <Card className="mb-4 bg-foreground">
+            <Card className="bg-primary">
               <Text className="text-[11px] font-bold uppercase tracking-[1px] text-on-primary opacity-70">
                 {summary.outstanding ? "Total outstanding" : "Fee status"}
               </Text>
@@ -116,7 +116,7 @@ export default function FeesScreen() {
                 indicatorClassName="bg-primary"
               />
             </Card>
-            <View className="mb-7 flex-row gap-2">
+            <View className="mb-7 mt-4 flex-row gap-2">
               <StatTile label="Billed" value={formatMoney(summary.billed)} />
               <StatTile
                 label="Paid"
@@ -239,7 +239,7 @@ function FilterChip({
       accessibilityLabel={label}
       accessibilityState={{ selected }}
       onPress={onPress}
-      className={`min-h-10 rounded-full border px-4 py-2 ${selected ? "border-primary bg-primary-soft" : "border-border bg-card"}`}
+      className={`min-h-10 rounded-xl border px-4 py-3 ${selected ? "border-primary bg-primary-soft" : "border-border bg-card"}`}
     >
       <Text
         className={`text-caption font-bold ${selected ? "text-primary" : "text-muted-foreground"}`}

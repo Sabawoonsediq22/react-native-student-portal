@@ -181,7 +181,8 @@ export default function ExamDetailScreen() {
             <Card className="bg-primary-soft">
               <Text className="text-[12px] leading-[18px] text-foreground">
                 Results are published by the administration. If something looks
-                wrong, contact the office rather than reloading repeatedly.
+                wrong, whether visit the office or contact the following phone.
+                +93 787844487
               </Text>
             </Card>
           </View>

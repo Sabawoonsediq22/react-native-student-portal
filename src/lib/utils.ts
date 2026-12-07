@@ -182,28 +182,6 @@ export function buildWeekStrip(rows: AttendanceRow[]): WeekDayCell[] {
   });
 }
 
-export function groupAttendanceByMonth(
-  rows: AttendanceRow[]
-): { key: string; label: string; rows: AttendanceRow[] }[] {
-  const groups: { key: string; label: string; rows: AttendanceRow[] }[] = [];
-
-  for (const row of rows) {
-    const key = row.date.slice(0, 7);
-    const existing = groups.find((group) => group.key === key);
-    if (existing) {
-      existing.rows.push(row);
-      continue;
-    }
-    groups.push({
-      key,
-      label: formatMonthYear(row.date),
-      rows: [row],
-    });
-  }
-
-  return groups;
-}
-
 export type FeeSummary = {
   billed: number;
   discount: number;
