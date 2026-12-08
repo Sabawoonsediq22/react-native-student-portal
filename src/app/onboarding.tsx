@@ -1,82 +1,28 @@
-import { useMemo, useRef, useState } from "react";
 import {
   ActivityIndicator,
-  Animated,
   Image,
   Pressable,
   Text,
   View,
   useWindowDimensions,
-  type FlatList,
-  type ListRenderItemInfo,
-  type NativeScrollEvent,
-  type NativeSyntheticEvent,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { StatusBar } from "expo-status-bar";
 import { Button } from "@/components/ui/button";
+import { OnboardingContent } from "@/components/onboarding/onboarding-content";
 import { OnboardingHeader } from "@/components/onboarding/onboarding-header";
-import { OnboardingProgress } from "@/components/onboarding/onboarding-progress";
-import { OnboardingSlide } from "@/components/onboarding/onboarding-slide";
 import { images } from "@/constants/images";
-import {
-  onboardingPages,
-  onboardingText,
-  type OnboardingPage,
-} from "@/constants/onboarding";
+import { onboardingPage, onboardingText } from "@/constants/onboarding";
 import { useOnboardingGate } from "@/hooks/use-onboarding-gate";
 
-const TOTAL_PAGES = onboardingPages.length;
-
 export default function OnboardingScreen() {
-  const { width, height } = useWindowDimensions();
+  const { height } = useWindowDimensions();
   const { ready, isSaving, completeOnboarding } = useOnboardingGate();
-  const listRef = useRef<FlatList<OnboardingPage>>(null);
-  const scrollX = useMemo(() => new Animated.Value(0), []);
-  const [pageIndex, setPageIndex] = useState(0);
-  const [listHeight, setListHeight] = useState(0);
 
-  const isLastPage = pageIndex === TOTAL_PAGES - 1;
-  const buttonLabel = isSaving
-    ? onboardingText.saving
-    : isLastPage
-      ? onboardingText.begin
-      : onboardingText.next;
-
-  const goNext = () => {
-    if (isLastPage) {
-      void completeOnboarding();
-      return;
-    }
-
-    const nextIndex = pageIndex + 1;
-    listRef.current?.scrollToIndex({ index: nextIndex, animated: true });
-    setPageIndex(nextIndex);
-  };
-
-  const onMomentumScrollEnd = (
-    event: NativeSyntheticEvent<NativeScrollEvent>,
-  ) => {
-    const nextIndex = Math.round(event.nativeEvent.contentOffset.x / width);
-    if (nextIndex !== pageIndex) setPageIndex(nextIndex);
-  };
-
-  const signIn = () => {
-    // Signing in means onboarding is done, so remember it as well.
+  const getStarted = () => {
     if (isSaving) return;
     void completeOnboarding();
   };
-
-  const renderItem = ({ item, index }: ListRenderItemInfo<OnboardingPage>) => (
-    <OnboardingSlide
-      page={item}
-      index={index}
-      width={width}
-      height={listHeight}
-      compact={height < 720}
-      scrollX={scrollX}
-    />
-  );
 
   if (!ready) {
     return (
@@ -103,74 +49,34 @@ export default function OnboardingScreen() {
       </View>
 
       <SafeAreaView style={{ flex: 1 }} edges={["top", "bottom"]}>
-        <OnboardingHeader
-          showSkip={!isLastPage}
-          skipDisabled={isSaving}
-          onSkip={() => void completeOnboarding()}
-        />
+        <OnboardingHeader />
 
-        <Animated.FlatList
-          ref={listRef}
-          className="flex-1"
-          onLayout={(event) => setListHeight(event.nativeEvent.layout.height)}
-          data={onboardingPages}
-          horizontal
-          pagingEnabled
-          bounces={false}
-          overScrollMode="never"
-          showsHorizontalScrollIndicator={false}
-          keyExtractor={(item) => item.key}
-          renderItem={renderItem}
-          getItemLayout={(_, index) => ({
-            length: width,
-            offset: width * index,
-            index,
-          })}
-          initialNumToRender={TOTAL_PAGES}
-          windowSize={TOTAL_PAGES}
-          onScroll={Animated.event(
-            [{ nativeEvent: { contentOffset: { x: scrollX } } }],
-            { useNativeDriver: true },
-          )}
-          onMomentumScrollEnd={onMomentumScrollEnd}
-          scrollEventThrottle={16}
-        />
+        <OnboardingContent page={onboardingPage} compact={height < 720} />
 
         <View className="w-full max-w-[520px] self-center px-6 pb-2 pt-5">
-          <OnboardingProgress activeIndex={pageIndex} total={TOTAL_PAGES} />
+          <Button
+            label={isSaving ? onboardingText.saving : onboardingText.begin}
+            loading={isSaving}
+            onPress={getStarted}
+            accessibilityHint={onboardingText.beginAccessibilityHint}
+          />
 
-          <View className="mt-5">
-            <Button
-              label={buttonLabel}
-              loading={isSaving}
-              onPress={goNext}
-              accessibilityHint={
-                isLastPage
-                  ? "Open the sign in screen"
-                  : "Go to the next onboarding step"
-              }
-            />
-          </View>
-
-          {/* Height is reserved so the primary button never shifts between pages. */}
           <View className="mt-4 h-6 items-center justify-center">
-            {isLastPage ? (
-              <Pressable
-                accessibilityRole="button"
-                accessibilityLabel={onboardingText.signInAccessibilityLabel}
-                hitSlop={10}
-                disabled={isSaving}
-                onPress={signIn}
-                className="flex-row items-center gap-1"
-              >
-                <Text className="text-[12px] text-muted-foreground">
-                  {onboardingText.signInPrompt}
-                </Text>
-                <Text className="text-[12px] font-bold text-primary">
-                  {onboardingText.signInAction}
-                </Text>
-              </Pressable>
-            ) : null}
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={onboardingText.signInAccessibilityLabel}
+              hitSlop={10}
+              disabled={isSaving}
+              onPress={getStarted}
+              className="flex-row items-center gap-1"
+            >
+              <Text className="text-[12px] text-muted-foreground">
+                {onboardingText.signInPrompt}
+              </Text>
+              <Text className="text-[12px] font-bold text-primary">
+                {onboardingText.signInAction}
+              </Text>
+            </Pressable>
           </View>
         </View>
       </SafeAreaView>

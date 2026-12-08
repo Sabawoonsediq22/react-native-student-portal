@@ -109,7 +109,7 @@ export default function NotificationsScreen() {
 
       {query.isSuccess && items.length === 0 ? (
         <EmptyState
-          image={images.onboardingStudy}
+          image={images.updatesIllustration}
           title="You're all caught up"
           description="Fee, exam and attendance updates will appear here."
         />

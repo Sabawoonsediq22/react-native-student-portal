@@ -31,3 +31,20 @@ export const primaryButtonShadow: ViewStyle =
     android: { elevation: 6 },
     default: {},
   }) ?? {};
+
+/** Lifted glow while the primary action is hovered (desktop web). */
+export const primaryButtonHoverShadow: ViewStyle =
+  Platform.select<ViewStyle>({
+    web: {
+      // ~35% alpha: keeps the glow soft instead of a hard drop shadow.
+      boxShadow: `0 12px 28px ${brandColors.primary}59`,
+    },
+    ios: {
+      shadowColor: brandColors.primary,
+      shadowOpacity: 0.34,
+      shadowRadius: 20,
+      shadowOffset: { width: 0, height: 10 },
+    },
+    android: { elevation: 9 },
+    default: {},
+  }) ?? {};

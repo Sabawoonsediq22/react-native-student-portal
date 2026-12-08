@@ -18,65 +18,40 @@ export type OnboardingPage = {
   title: string;
   description: string;
   image: ImageSourcePropType;
-  highlights: [OnboardingHighlight, OnboardingHighlight];
+  highlights: [
+    OnboardingHighlight,
+    OnboardingHighlight,
+    OnboardingHighlight,
+  ];
 };
 
 export const onboardingText = {
   brandName: "Attendly",
   brandTagline: "Student Portal",
-  skip: "Skip",
-  skipAccessibilityLabel: "Skip onboarding",
-  next: "Continue",
   begin: "Get started",
+  beginAccessibilityHint: "Open the sign in screen",
   saving: "Setting things up…",
   signInPrompt: "Already a student?",
   signInAction: "Sign in",
   signInAccessibilityLabel: "Sign in instead",
-  pageAccessibilityLabel: (page: number, total: number) =>
-    `Step ${page} of ${total}`,
   illustrationAccessibilityLabel: (title: string) =>
     `Illustration for ${title}`,
 } as const;
 
 /**
- * Three short, benefit-led slides. Copy stays under a few lines so the
- * illustration and the call to action remain the visual focus.
+ * A single welcome screen. The copy carries the three core benefits
+ * (attendance, exams and fees) so first-time students reach sign-in quickly.
  */
-export const onboardingPages: OnboardingPage[] = [
-  {
-    key: "welcome",
-    kicker: "Welcome",
-    title: "Everything in one place",
-    description:
-      "Attendance, exams and fees come together in one calm, student-first home built around you.",
-    image: images.onboardingWelcome,
-    highlights: [
-      { label: "All your records", dotClassName: "bg-primary" },
-      { label: "Always in sync", dotClassName: "bg-info" },
-    ],
-  },
-  {
-    key: "stay-updated",
-    kicker: "Stay on track",
-    title: "Never miss a thing",
-    description:
-      "Real-time attendance updates and exam alerts keep you organised, so nothing important slips by.",
-    image: images.onboardingStudy,
-    highlights: [
-      { label: "Live attendance", dotClassName: "bg-success" },
-      { label: "Exam alerts", dotClassName: "bg-warning" },
-    ],
-  },
-  {
-    key: "progress",
-    kicker: "Move forward",
-    title: "Celebrate your progress",
-    description:
-      "Follow your marks and fee payments as you move, step by step, closer to graduation.",
-    image: images.onboardingAchievement,
-    highlights: [
-      { label: "Instant results", dotClassName: "bg-info" },
-      { label: "Fee receipts", dotClassName: "bg-primary" },
-    ],
-  },
-];
+export const onboardingPage: OnboardingPage = {
+  key: "welcome",
+  kicker: "Welcome",
+  title: "Everything in one place",
+  description:
+    "Attendance, exams and fee payments come together in one calm, student-first home built around you.",
+  image: images.onboardingWelcome,
+  highlights: [
+    { label: "Live attendance", dotClassName: "bg-primary" },
+    { label: "Exam alerts", dotClassName: "bg-info" },
+    { label: "Fee receipts", dotClassName: "bg-success" },
+  ],
+};

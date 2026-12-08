@@ -258,7 +258,7 @@ export default function HomeScreen() {
             </Card>
           ) : (
             <EmptyState
-              image={images.examsEmpty}
+              image={images.updatesIllustration}
               title="No upcoming exams"
               description="Your next scheduled exam will appear here."
             />

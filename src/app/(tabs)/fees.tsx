@@ -4,6 +4,7 @@ import { Pressable, ScrollView, Text, View } from "react-native";
 import { AppIcon } from "@/components/ui/app-icon";
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
+import { HeroCard } from "@/components/ui/hero-card";
 import { Progress } from "@/components/ui/progress";
 import { Screen } from "@/components/ui/screen";
 import { SegmentedControl } from "@/components/ui/segmented-control";
@@ -98,24 +99,33 @@ export default function FeesScreen() {
                 />
               </View>
             ) : null}
-            <Card className="bg-primary">
-              <Text className="text-[11px] font-bold uppercase tracking-[1px] text-on-primary opacity-70">
-                {summary.outstanding ? "Total outstanding" : "Fee status"}
-              </Text>
-              <Text className="mt-2 text-[32px] font-extrabold tracking-[-1px] text-on-primary">
-                {summary.outstanding
-                  ? formatMoney(summary.outstanding)
-                  : "All clear"}
-              </Text>
-              <Text className="mt-1 text-caption text-on-primary opacity-80">
-                {summary.paidPercent}% of your payable fees have been paid
-              </Text>
-              <Progress
-                value={summary.paidPercent}
-                className="mt-5 h-2 bg-card/20"
-                indicatorClassName="bg-primary"
+            {summary.outstanding ? (
+              <Card className="bg-primary">
+                <Text className="text-[11px] font-bold uppercase tracking-[1px] text-on-primary opacity-70">
+                  Total outstanding
+                </Text>
+                <Text className="mt-2 text-[32px] font-extrabold tracking-[-1px] text-on-primary">
+                  {formatMoney(summary.outstanding)}
+                </Text>
+                <Text className="mt-1 text-caption text-on-primary opacity-80">
+                  {summary.paidPercent}% of your payable fees have been paid
+                </Text>
+                <Progress
+                  value={summary.paidPercent}
+                  className="mt-5 h-2 bg-card/20"
+                  indicatorClassName="bg-primary"
+                />
+              </Card>
+            ) : (
+              <HeroCard
+                image={images.progressIllustration}
+                kicker="Fee status"
+                title="All clear"
+                description={`${summary.paidPercent}% of your payable fees have been paid.`}
+                imageSize={104}
+                accessibilityLabel="Student climbing progress steps with a receipt and a medal"
               />
-            </Card>
+            )}
             <View className="mb-7 mt-4 flex-row gap-2">
               <StatTile label="Billed" value={formatMoney(summary.billed)} />
               <StatTile

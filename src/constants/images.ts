@@ -3,8 +3,8 @@ export const images = {
   schoolLogo: require("../../assets/images/iqdaam.jpg"),
 
   onboardingWelcome: require("../../assets/images/onboarding-welcome-v2.png"),
-  onboardingStudy: require("../../assets/images/onboarding-stay-updated-v2.png"),
-  onboardingAchievement: require("../../assets/images/onboarding-progress-v2.png"),
+  updatesIllustration: require("../../assets/images/onboarding-stay-updated-v2.png"),
+  progressIllustration: require("../../assets/images/onboarding-progress-v2.png"),
 
   loginSecureAccess: require("../../assets/images/login-secure-access.png"),
   homeHero: require("../../assets/images/home-hero-student.png"),
