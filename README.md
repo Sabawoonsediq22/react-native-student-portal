@@ -76,16 +76,49 @@ Tests cover the money/date/status helpers, Zod schemas, the Secure Store session
 layer, the API client (headers, errors, schema mismatch, timeout) and the
 `Button` component. CI runs typecheck, lint and tests on every push and PR.
 
-## Release
 
-```bash
-npx eas build --profile production --platform all
-npx eas submit --profile production
-```
+## Release (Play Store / App Store)
 
-Production builds auto-increment version numbers (`eas.json`). App display
-name, scheme (`attendly`), bundle identifiers, notification channel and PWA
-metadata live in `app.json`.
+The app is configured for EAS Build + EAS Submit (eas.json, pp.json).
+Production API URL is set to https://iqdaam.vercel.app for release builds.
 
-> The app ships a light theme. Dark-mode tokens exist behind an explicit `.dark`
+### Prerequisites
+- Expo account access to the configured project (owner/projectId in pp.json)
+- 
+px eas login
+- Android: Google Play Console app created + Google service account key (JSON) for EAS Submit
+- iOS: Apple Developer account, App Store Connect app record, and EAS-managed credentials (or your own)
+
+### Build
+`ash
+# Android (Play Store AAB)
+npx eas build --profile production --platform android
+
+# iOS (App Store archive)
+npx eas build --profile production --platform ios
+`
+
+For internal testing before store submission:
+`ash
+npx eas build --profile preview --platform android
+npx eas build --profile preview --platform ios
+`
+
+### Submit
+`ash
+# Android (uploads to Play internal track as a draft by default - see eas.json)
+npx eas submit --profile production --platform android
+
+# iOS
+npx eas submit --profile production --platform ios
+`
+
+### Store notes
+- ndroid.versionCode / ios.buildNumber are managed locally and auto-incremented by production builds (eas.json).
+- App identifiers: com.attendly.student (Android package / iOS bundle ID).
+- Permissions are minimal: notifications + internet (no camera/location/background permissions).
+- Push notifications require a real device and a build made with the configured EAS project.
+- Before first public release, confirm store listing assets/metadata (screenshots, description, privacy policy/contact) in Play Console and App Store Connect.
+
+> The app ships a light theme. Dark-mode tokens exist behind an explicit .dark
 > ancestor but are intentionally not triggered by the OS setting.

@@ -10,6 +10,7 @@
     "ios": {
       "bundleIdentifier": "com.attendly.student",
       "buildNumber": "1",
+      "supportsTablet": false,
       "icon": "./assets/images/icons/app-icon.png",
       "infoPlist": {
         "ITSAppUsesNonExemptEncryption": false
