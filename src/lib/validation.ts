@@ -113,12 +113,20 @@ export const studentNotificationSchema = z.object({
   body: z.string(),
   type: z.enum(["info", "success", "warning"]),
   createdAt: z.string(),
-  target: z.enum(["fees", "exams", "result", "attendance"]),
+  target: z.enum(["fees", "exams", "result", "attendance", "enrollment"]),
   targetId: z.string().nullable(),
 });
 
 /** Payload attached to server-sent pushes; never trusted without validation. */
 export const pushNotificationDataSchema = z.object({
-  target: z.enum(["notifications", "fees", "exams", "result", "attendance"]),
+  target: z.enum([
+    "notifications",
+    "fees",
+    "exams",
+    "result",
+    "attendance",
+    "enrollment",
+    "profile",
+  ]),
   targetId: z.string().optional(),
 });

@@ -12,7 +12,10 @@ import {
   getMonthRange,
   isFeePaid,
   matchesExamFilter,
+  matchesExamSearch,
   parseDecimalToCents,
+  selectExams,
+  sortExamsForDisplay,
   toIsoDate,
 } from "@/lib/utils";
 import type { AttendanceRow, ExamHistoryItem, FeeRow } from "@/types";
@@ -261,6 +264,133 @@ describe("exam filter", () => {
         "upcoming",
       ),
     ).toBe(false);
+  });
+});
+
+describe("exam search and ordering", () => {
+  beforeEach(() => {
+    jest.useFakeTimers();
+    jest.setSystemTime(new Date(2026, 5, 15, 12));
+  });
+
+  afterEach(() => {
+    jest.useRealTimers();
+  });
+
+  it("matches title, type and term without case sensitivity", () => {
+    const item = examItem({
+      title: "Data Structures",
+      examType: "Written",
+      term: "Spring 2026",
+    });
+
+    expect(matchesExamSearch(item, "")).toBe(true);
+    expect(matchesExamSearch(item, "data")).toBe(true);
+    expect(matchesExamSearch(item, "WRITTEN")).toBe(true);
+    expect(matchesExamSearch(item, "spring 2026")).toBe(true);
+    expect(matchesExamSearch(item, "algebra")).toBe(false);
+  });
+
+  it("orders upcoming exams by soonest start date", () => {
+    const later = examItem({
+      examId: "later",
+      startDate: "2026-06-25",
+      endDate: "2026-06-26",
+    });
+    const sooner = examItem({
+      examId: "sooner",
+      startDate: "2026-06-18",
+      endDate: "2026-06-19",
+    });
+
+    expect(
+      sortExamsForDisplay([later, sooner], "upcoming").map((item) => item.examId),
+    ).toEqual(["sooner", "later"]);
+  });
+
+  it("orders results newest first and puts upcoming exams first in all", () => {
+    const olderResult = examItem({
+      examId: "older-result",
+      startDate: "2026-05-01",
+      endDate: "2026-05-02",
+      result: {
+        obtained: "70",
+        percent: "70",
+        grade: "B",
+        passed: true,
+        totalSessions: 1,
+        absentSessions: 0,
+      },
+    });
+    const newerResult = examItem({
+      examId: "newer-result",
+      startDate: "2026-05-20",
+      endDate: "2026-05-21",
+      result: {
+        obtained: "90",
+        percent: "90",
+        grade: "A",
+        passed: true,
+        totalSessions: 1,
+        absentSessions: 0,
+      },
+    });
+    const upcoming = examItem({
+      examId: "upcoming",
+      startDate: "2026-06-20",
+      endDate: "2026-06-21",
+    });
+
+    expect(
+      sortExamsForDisplay([olderResult, newerResult], "results").map(
+        (item) => item.examId,
+      ),
+    ).toEqual(["newer-result", "older-result"]);
+
+    expect(
+      sortExamsForDisplay([olderResult, upcoming, newerResult], "all").map(
+        (item) => item.examId,
+      ),
+    ).toEqual(["upcoming", "newer-result", "older-result"]);
+  });
+
+  it("combines the status filter and the search query", () => {
+    const matchingUpcoming = examItem({
+      examId: "matching-upcoming",
+      title: "Math Midterm",
+      startDate: "2026-06-20",
+      endDate: "2026-06-21",
+    });
+    const otherUpcoming = examItem({
+      examId: "other-upcoming",
+      title: "Physics Midterm",
+      startDate: "2026-06-22",
+      endDate: "2026-06-23",
+    });
+    const matchingResult = examItem({
+      examId: "matching-result",
+      title: "Math Final",
+      startDate: "2026-05-01",
+      endDate: "2026-05-02",
+      result: {
+        obtained: "80",
+        percent: "80",
+        grade: "A",
+        passed: true,
+        totalSessions: 1,
+        absentSessions: 0,
+      },
+    });
+
+    const items = [matchingUpcoming, otherUpcoming, matchingResult];
+
+    expect(
+      selectExams(items, "upcoming", "math").map((item) => item.examId),
+    ).toEqual(["matching-upcoming"]);
+    expect(
+      selectExams(items, "all", "math").map((item) => item.examId),
+    ).toEqual(["matching-upcoming", "matching-result"]);
+    expect(selectExams(items, "results", "math")).toEqual([matchingResult]);
   });
 });
 

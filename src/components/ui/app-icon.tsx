@@ -4,6 +4,7 @@ import ArrowRight from "lucide-react-native/icons/arrow-right";
 import Bell from "lucide-react-native/icons/bell";
 import CalendarDays from "lucide-react-native/icons/calendar-days";
 import Check from "lucide-react-native/icons/check";
+import ChevronDown from "lucide-react-native/icons/chevron-down";
 import ChevronRight from "lucide-react-native/icons/chevron-right";
 import CircleCheck from "lucide-react-native/icons/circle-check";
 import CircleExclamationPoint from "lucide-react-native/icons/circle-exclamation-point";
@@ -18,8 +19,10 @@ import House from "lucide-react-native/icons/house";
 import Info from "lucide-react-native/icons/info";
 import Mail from "lucide-react-native/icons/mail";
 import Minus from "lucide-react-native/icons/minus";
+import Search from "lucide-react-native/icons/search";
 import UserRound from "lucide-react-native/icons/user-round";
 import Wallet from "lucide-react-native/icons/wallet";
+import X from "lucide-react-native/icons/x";
 import { brandColors } from "@/theme";
 
 const iconNames = {
@@ -39,11 +42,14 @@ const iconNames = {
   back: ArrowLeft,
   "arrow-right": ArrowRight,
   "chevron-right": ChevronRight,
+  "chevron-down": ChevronDown,
   person: UserRound,
   mail: Mail,
   school: GraduationCap,
   eye: Eye,
   "eye-off": EyeOff,
+  search: Search,
+  close: X,
 } as const satisfies Record<string, LucideIcon>;
 
 export type IconName = keyof typeof iconNames;

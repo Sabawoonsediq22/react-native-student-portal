@@ -156,6 +156,9 @@ describe("notification schemas", () => {
       pushNotificationDataSchema.parse({ target: "result", targetId: "exam-1" }),
     ).toEqual({ target: "result", targetId: "exam-1" });
     expect(
+      pushNotificationDataSchema.parse({ target: "enrollment", targetId: "class-1" }),
+    ).toEqual({ target: "enrollment", targetId: "class-1" });
+    expect(
       pushNotificationDataSchema.safeParse({ target: "unknown" }).success,
     ).toBe(false);
   });

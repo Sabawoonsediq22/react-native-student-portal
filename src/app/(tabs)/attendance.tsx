@@ -1,9 +1,18 @@
 import { useMemo, useState } from "react";
-import { Modal, Pressable, Text, View } from "react-native";
+import {
+  FlatList,
+  Modal,
+  Pressable,
+  Text,
+  useWindowDimensions,
+  View,
+} from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { AppIcon } from "@/components/ui/app-icon";
 import { Card } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
 import { Screen } from "@/components/ui/screen";
+import { SearchField } from "@/components/ui/search-field";
 import {
   EmptyState,
   ErrorState,
@@ -23,13 +32,20 @@ import {
   statusColor,
 } from "@/lib/status";
 import { computeAttendanceSummary, formatDate } from "@/lib/utils";
+import { brandColors } from "@/theme";
 import type { AttendanceRow } from "@/types";
 
 export default function AttendanceScreen() {
   const [selectedClassId, setSelectedClassId] = useState<string | null>(null);
   const [classPickerOpen, setClassPickerOpen] = useState(false);
+  const [classSearch, setClassSearch] = useState("");
+  const { height: windowHeight } = useWindowDimensions();
+  const insets = useSafeAreaInsets();
   const studentQuery = useStudentMe();
-  const classes = studentQuery.data?.classes ?? [];
+  const classes = useMemo(
+    () => studentQuery.data?.classes ?? [],
+    [studentQuery.data],
+  );
   const selectedClass =
     classes.find((item) => item.id === selectedClassId) ?? classes[0];
   const query = useStudentAttendance({});
@@ -43,6 +59,18 @@ export default function AttendanceScreen() {
     [query.data, selectedClass],
   );
   const summary = useMemo(() => computeAttendanceSummary(rows), [rows]);
+  const filteredClasses = useMemo(() => {
+    const term = classSearch.trim().toLowerCase();
+    if (!term) return classes;
+    return classes.filter((item) => item.name.toLowerCase().includes(term));
+  }, [classes, classSearch]);
+  const showClassSearch = classes.length > 5;
+  const sheetMaxHeight = Math.min(windowHeight * 0.8, 560);
+
+  const openClassPicker = () => {
+    setClassSearch("");
+    setClassPickerOpen(true);
+  };
 
   return (
     <Screen
@@ -78,56 +106,140 @@ export default function AttendanceScreen() {
             accessibilityRole="button"
             accessibilityLabel={`Choose class. Selected: ${selectedClass.name}`}
             accessibilityState={{ expanded: classPickerOpen }}
-            onPress={() => setClassPickerOpen(true)}
-            className="min-h-12 flex-row items-center justify-between rounded-2xl border border-border bg-card px-4"
+            onPress={openClassPicker}
+            className="min-h-[56px] flex-row items-center gap-3 rounded-2xl border border-border bg-card px-4"
           >
-            <Text className="text-body font-semibold text-foreground">
-              {selectedClass.name}
-            </Text>
-            <View style={{ transform: [{ rotate: "90deg" }] }}>
-              <AppIcon name="chevron-right" size={18} color="#039FA8" />
+            <View className="h-9 w-9 items-center justify-center rounded-full bg-primary-soft">
+              <AppIcon name="school" size={18} color={brandColors.primary} />
             </View>
+            <View className="flex-1">
+              <Text
+                className="text-body font-semibold text-foreground"
+                numberOfLines={1}
+              >
+                {selectedClass.name}
+              </Text>
+              <Text className="mt-0.5 text-[11px] text-muted-foreground">
+                {classes.length} {classes.length === 1 ? "class" : "classes"}{" "}
+                enrolled
+              </Text>
+            </View>
+            <AppIcon
+              name="chevron-down"
+              size={18}
+              color={brandColors.mutedForeground}
+            />
           </Pressable>
           <Modal
             visible={classPickerOpen}
             transparent
             animationType="fade"
+            statusBarTranslucent
             onRequestClose={() => setClassPickerOpen(false)}
           >
             <Pressable
               accessibilityRole="button"
               accessibilityLabel="Close class picker"
               onPress={() => setClassPickerOpen(false)}
-              className="flex-1 justify-center bg-black/40 px-6"
+              className="flex-1 justify-end bg-black/40"
             >
               <Pressable
+                accessibilityViewIsModal
                 onPress={(event) => event.stopPropagation()}
-                className="rounded-2xl bg-card p-4"
+                className="w-full rounded-t-3xl bg-card"
+                style={{ maxHeight: sheetMaxHeight }}
               >
-                <Text className="mb-3 text-subtitle text-foreground">
-                  Select a class
-                </Text>
-                {classes.map((item) => {
-                  const isSelected = item.id === selectedClass.id;
-                  return (
-                    <Pressable
-                      key={item.id}
-                      accessibilityRole="button"
-                      accessibilityState={{ selected: isSelected }}
-                      onPress={() => {
-                        setSelectedClassId(item.id);
-                        setClassPickerOpen(false);
-                      }}
-                      className={`min-h-12 justify-center rounded-xl px-3 ${isSelected ? "bg-primary-soft" : ""}`}
-                    >
-                      <Text
-                        className={`text-body ${isSelected ? "font-bold text-primary" : "text-foreground"}`}
+                <View className="items-center pb-1 pt-3">
+                  <View className="h-1.5 w-10 rounded-full bg-border" />
+                </View>
+
+                <View className="flex-row items-start justify-between gap-3 px-5 pb-3 pt-2">
+                  <View className="flex-1">
+                    <Text className="text-subtitle text-foreground">
+                      Select a class
+                    </Text>
+                    <Text className="mt-0.5 text-caption text-muted-foreground">
+                      {classes.length}{" "}
+                      {classes.length === 1 ? "class" : "classes"} available
+                    </Text>
+                  </View>
+                  <Pressable
+                    accessibilityRole="button"
+                    accessibilityLabel="Close class picker"
+                    hitSlop={8}
+                    onPress={() => setClassPickerOpen(false)}
+                    className="h-9 w-9 items-center justify-center rounded-full bg-secondary"
+                  >
+                    <AppIcon
+                      name="close"
+                      size={17}
+                      color={brandColors.mutedForeground}
+                    />
+                  </Pressable>
+                </View>
+
+                {showClassSearch ? (
+                  <View className="px-5 pb-3">
+                    <SearchField
+                      value={classSearch}
+                      onChangeText={setClassSearch}
+                      placeholder="Search classes"
+                      accessibilityLabel="Search classes"
+                    />
+                  </View>
+                ) : null}
+
+                <FlatList
+                  data={filteredClasses}
+                  keyExtractor={(item) => item.id}
+                  style={{ flexShrink: 1 }}
+                  contentContainerStyle={{
+                    gap: 4,
+                    paddingHorizontal: 20,
+                    paddingBottom: insets.bottom + 20,
+                  }}
+                  keyboardShouldPersistTaps="handled"
+                  showsVerticalScrollIndicator={false}
+                  ListEmptyComponent={
+                    <Text className="py-8 text-center text-caption text-muted-foreground">
+                      {`No classes match "${classSearch.trim()}".`}
+                    </Text>
+                  }
+                  renderItem={({ item }) => {
+                    const isSelected = item.id === selectedClass.id;
+                    return (
+                      <Pressable
+                        accessibilityRole="radio"
+                        accessibilityLabel={item.name}
+                        accessibilityState={{ selected: isSelected }}
+                        onPress={() => {
+                          setSelectedClassId(item.id);
+                          setClassPickerOpen(false);
+                        }}
+                        className={`min-h-[52px] flex-row items-center justify-between gap-3 rounded-xl px-3.5 py-3 ${
+                          isSelected ? "bg-primary-soft" : ""
+                        }`}
                       >
-                        {item.name}
-                      </Text>
-                    </Pressable>
-                  );
-                })}
+                        <Text
+                          className={`flex-1 text-body ${
+                            isSelected
+                              ? "font-bold text-primary"
+                              : "text-foreground"
+                          }`}
+                        >
+                          {item.name}
+                        </Text>
+                        {isSelected ? (
+                          <AppIcon
+                            name="check"
+                            size={18}
+                            color={brandColors.primary}
+                          />
+                        ) : null}
+                      </Pressable>
+                    );
+                  }}
+                />
               </Pressable>
             </Pressable>
           </Modal>

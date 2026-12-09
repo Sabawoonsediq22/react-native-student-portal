@@ -7,7 +7,6 @@ import { Card } from "@/components/ui/card";
 import { HeroCard } from "@/components/ui/hero-card";
 import { Progress } from "@/components/ui/progress";
 import { Screen } from "@/components/ui/screen";
-import { SegmentedControl } from "@/components/ui/segmented-control";
 import {
   EmptyState,
   ErrorState,
@@ -27,17 +26,9 @@ import {
   isFeePaid,
   parseDecimalToCents,
 } from "@/lib/utils";
-import type { FeeStatusFilter } from "@/types";
-
-const filters: { value: FeeStatusFilter; label: string }[] = [
-  { value: "all", label: "All" },
-  { value: "paid", label: "Paid" },
-  { value: "pending", label: "Due" },
-];
 
 export default function FeesScreen() {
   const router = useRouter();
-  const [filter, setFilter] = useState<FeeStatusFilter>("all");
   const [selectedClass, setSelectedClass] = useState<string | null>(null);
   const query = useStudentFees();
   const rows = useMemo(() => query.data ?? [], [query.data]);
@@ -49,12 +40,9 @@ export default function FeesScreen() {
   const shown = useMemo(
     () =>
       rows.filter(
-        (row) =>
-          (filter === "all" ||
-            (filter === "paid" ? isFeePaid(row) : !isFeePaid(row))) &&
-          (!selectedClass || row.className === selectedClass),
+        (row) => !selectedClass || row.className === selectedClass,
       ),
-    [filter, rows, selectedClass],
+    [rows, selectedClass],
   );
 
   return (
@@ -65,12 +53,6 @@ export default function FeesScreen() {
       <PageHeader
         title="Fees"
         description="Review balances and payment records."
-      />
-      <SegmentedControl
-        accessibilityLabel="Fee status filter"
-        options={filters}
-        value={filter}
-        onChange={setFilter}
       />
       <View className="mt-6">
         {query.isPending ? <LoadingState label="Loading your fees..." /> : null}
@@ -172,7 +154,7 @@ export default function FeesScreen() {
               <EmptyState
                 image={images.feesEmpty}
                 title="No matching records"
-                description="Try a different fee status or class."
+                description="Try a different class."
               />
             ) : (
               <View className="gap-3">

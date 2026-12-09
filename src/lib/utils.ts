@@ -249,6 +249,68 @@ export function matchesExamFilter(
   );
 }
 
+/** Match the fields a student is most likely to remember when searching. */
+export function matchesExamSearch(
+  item: ExamHistoryItem,
+  query: string
+): boolean {
+  const term = query.trim().toLowerCase();
+  if (!term) return true;
+
+  return [item.title, item.examType, item.term ?? ""].some((value) =>
+    value.toLowerCase().includes(term)
+  );
+}
+
+/**
+ * Order exams the way students scan them: soonest upcoming first, then the
+ * most recent past records. Results-only views stay newest-first.
+ */
+export function sortExamsForDisplay(
+  items: ExamHistoryItem[],
+  filter: ExamFilter
+): ExamHistoryItem[] {
+  const byTitle = (a: ExamHistoryItem, b: ExamHistoryItem) =>
+    a.title.localeCompare(b.title);
+
+  if (filter === "results") {
+    return [...items].sort(
+      (a, b) => b.endDate.localeCompare(a.endDate) || byTitle(a, b)
+    );
+  }
+
+  if (filter === "upcoming") {
+    return [...items].sort(
+      (a, b) => a.startDate.localeCompare(b.startDate) || byTitle(a, b)
+    );
+  }
+
+  return [...items].sort((a, b) => {
+    const aUpcoming = matchesExamFilter(a, "upcoming");
+    const bUpcoming = matchesExamFilter(b, "upcoming");
+    if (aUpcoming !== bUpcoming) return aUpcoming ? -1 : 1;
+
+    return aUpcoming
+      ? a.startDate.localeCompare(b.startDate) || byTitle(a, b)
+      : b.endDate.localeCompare(a.endDate) || byTitle(a, b);
+  });
+}
+
+/** Combine the status filter and free-text search into the visible list. */
+export function selectExams(
+  items: ExamHistoryItem[],
+  filter: ExamFilter,
+  query: string
+): ExamHistoryItem[] {
+  return sortExamsForDisplay(
+    items.filter(
+      (item) =>
+        matchesExamFilter(item, filter) && matchesExamSearch(item, query)
+    ),
+    filter
+  );
+}
+
 export function getInitials(name: string): string {
   return name
     .split(/\s+/)

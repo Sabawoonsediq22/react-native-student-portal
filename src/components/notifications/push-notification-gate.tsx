@@ -2,6 +2,7 @@ import { useEffect, useRef } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "expo-router";
 import * as Notifications from "expo-notifications";
+import { AppState } from "react-native";
 import { registerForPushNotifications } from "@/lib/push-notifications";
 import { pushNotificationDataSchema } from "@/lib/validation";
 
@@ -14,12 +15,24 @@ export function PushNotificationGate() {
 
   useEffect(() => {
     void registerForPushNotifications();
-    const subscription = Notifications.addNotificationReceivedListener(() => {
-      void queryClient.invalidateQueries({
-        queryKey: ["student", "notifications"],
-      });
+
+    // Re-register when the app returns to the foreground: the first attempt
+    // may have run before the student session (or a token) was available, and
+    // tokens can be rotated while the app is backgrounded.
+    const appState = AppState.addEventListener("change", (state) => {
+      if (state === "active") void registerForPushNotifications();
     });
-    return () => subscription.remove();
+
+    const subscription = Notifications.addNotificationReceivedListener(() => {
+      // A push means server data changed: refresh every student query so the
+      // screen behind the notification is already current when opened.
+      void queryClient.invalidateQueries({ queryKey: ["student"] });
+    });
+
+    return () => {
+      subscription.remove();
+      appState.remove();
+    };
   }, [queryClient]);
 
   useEffect(() => {
@@ -53,7 +66,11 @@ export function PushNotificationGate() {
           ? "/exams"
           : target === "attendance"
             ? "/attendance"
-            : "/notifications",
+            : target === "enrollment"
+              ? "/home"
+              : target === "profile"
+                ? "/profile"
+                : "/notifications",
     );
   }, [response, router]);
 

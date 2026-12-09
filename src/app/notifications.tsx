@@ -51,7 +51,9 @@ export default function NotificationsScreen() {
         ? "/fees"
         : item.target === "exams"
           ? "/exams"
-          : "/attendance",
+          : item.target === "enrollment"
+            ? "/home"
+            : "/attendance",
     );
   };
 

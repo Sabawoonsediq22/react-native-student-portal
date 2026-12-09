@@ -5,6 +5,7 @@ import { AppIcon } from "@/components/ui/app-icon";
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
 import { Screen } from "@/components/ui/screen";
+import { SearchField } from "@/components/ui/search-field";
 import { SegmentedControl } from "@/components/ui/segmented-control";
 import {
   EmptyState,
@@ -16,7 +17,7 @@ import { PageHeader } from "@/components/student/page-header";
 import { images } from "@/constants/images";
 import { useStudentExams } from "@/hooks/use-student-data";
 import { examResultDisplay } from "@/lib/status";
-import { formatDateRange, formatPercent, matchesExamFilter } from "@/lib/utils";
+import { formatDateRange, formatPercent, selectExams } from "@/lib/utils";
 import type { ExamFilter } from "@/types";
 
 const filters: { value: ExamFilter; label: string }[] = [
@@ -28,16 +29,30 @@ const filters: { value: ExamFilter; label: string }[] = [
 export default function ExamsScreen() {
   const router = useRouter();
   const [filter, setFilter] = useState<ExamFilter>("all");
+  const [search, setSearch] = useState("");
   const query = useStudentExams();
   const exams = useMemo(() => query.data ?? [], [query.data]);
+  const searchTerm = search.trim();
   const filtered = useMemo(
-    () => exams.filter((exam) => matchesExamFilter(exam, filter)),
-    [exams, filter],
+    () => selectExams(exams, filter, searchTerm),
+    [exams, filter, searchTerm],
   );
-  const emptyTitle =
-    filter === "results" ? "No results published" : "Nothing to show yet";
-  const emptyDescription =
-    filter === "results"
+  const hasSearch = searchTerm.length > 0;
+  const totalLabel = `${exams.length} ${
+    exams.length === 1 ? "record" : "records"
+  }`;
+  const countLabel =
+    filtered.length === exams.length
+      ? totalLabel
+      : `${filtered.length} of ${totalLabel}`;
+  const emptyTitle = hasSearch
+    ? "No exams found"
+    : filter === "results"
+      ? "No results published"
+      : "Nothing to show yet";
+  const emptyDescription = hasSearch
+    ? `No exams match "${searchTerm}". Try another title, type or term.`
+    : filter === "results"
       ? "Published results will appear here."
       : "New exam records will appear here when available.";
   return (
@@ -84,9 +99,17 @@ export default function ExamsScreen() {
                 />
               </View>
             ) : null}
+            <View className="mb-4">
+              <SearchField
+                value={search}
+                onChangeText={setSearch}
+                placeholder="Search title, type or term"
+                accessibilityLabel="Search exams"
+              />
+            </View>
             <View className="mb-4 flex-row items-center justify-between">
               <Text className="text-subtitle text-foreground">
-                {filtered.length} {filtered.length === 1 ? "record" : "records"}
+                {countLabel}
               </Text>
               <Text className="text-caption text-muted-foreground">
                 Tap for details
@@ -97,6 +120,8 @@ export default function ExamsScreen() {
                 image={images.examsEmpty}
                 title={emptyTitle}
                 description={emptyDescription}
+                actionLabel={hasSearch ? "Clear search" : undefined}
+                onAction={hasSearch ? () => setSearch("") : undefined}
               />
             ) : (
               <View className="gap-3">
