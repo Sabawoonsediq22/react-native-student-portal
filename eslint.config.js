@@ -5,6 +5,14 @@ const expoConfig = require('eslint-config-expo/flat');
 module.exports = defineConfig([
   expoConfig,
   {
-    ignores: ['dist/*'],
+    // Generated output is not source: never lint it.
+    ignores: [
+      'dist/*',
+      '.expo/*',
+      '.expo-export-check/*',
+      'android/*',
+      'ios/*',
+      'node_modules/*',
+    ],
   },
 ]);

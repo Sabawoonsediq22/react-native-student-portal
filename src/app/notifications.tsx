@@ -57,7 +57,10 @@ export default function NotificationsScreen() {
 
   return (
     <Screen refreshing={query.isFetching} onRefresh={refresh}>
-      <DetailHeader title="Notifications" onBack={() => router.back()} />
+      <DetailHeader
+        title="Notifications"
+        onBack={() => (router.canGoBack() ? router.back() : router.replace("/home"))}
+      />
 
       <View className="mb-4 flex-row items-end justify-between gap-3">
         <View className="flex-1">

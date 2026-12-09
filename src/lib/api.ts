@@ -13,8 +13,12 @@ import {
 } from "@/lib/validation";
 
 // Set EXPO_PUBLIC_API_BASE_URL for a physical device or production build.
-const API_BASE_URL =
-  process.env.EXPO_PUBLIC_API_BASE_URL ?? "http://localhost:3000";
+const API_BASE_URL = (
+  process.env.EXPO_PUBLIC_API_BASE_URL ?? "http://localhost:3000"
+).replace(/\/+$/, "");
+
+/** A hung request should surface an error instead of spinning forever. */
+const REQUEST_TIMEOUT_MS = 15_000;
 
 /** Minimal parser contract so every endpoint validates its own response. */
 type ResponseSchema<T> = { parse: (value: unknown) => T };
@@ -34,6 +38,26 @@ export class ApiError extends Error {
   }
 }
 
+/** Fetch with a hard timeout so a stalled connection cannot block the UI. */
+async function fetchWithTimeout(
+  url: string,
+  init: RequestInit
+): Promise<Response> {
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
+
+  try {
+    return await fetch(url, { ...init, signal: controller.signal });
+  } catch (error) {
+    if (controller.signal.aborted) {
+      throw new ApiError("The request timed out. Please try again.", 0);
+    }
+    throw error;
+  } finally {
+    clearTimeout(timeout);
+  }
+}
+
 async function apiRequest<T>(
   path: string,
   options: RequestOptions,
@@ -41,9 +65,10 @@ async function apiRequest<T>(
 ): Promise<T> {
   const token = options.auth ? await getToken() : null;
 
-  const response = await fetch(`${API_BASE_URL}${path}`, {
+  const response = await fetchWithTimeout(`${API_BASE_URL}${path}`, {
     method: options.method ?? "GET",
     headers: {
+      Accept: "application/json",
       ...(options.body ? { "Content-Type": "application/json" } : {}),
       ...(token ? { Authorization: `Bearer ${token}` } : {}),
     },

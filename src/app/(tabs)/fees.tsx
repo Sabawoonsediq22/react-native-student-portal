@@ -40,7 +40,7 @@ export default function FeesScreen() {
   const [filter, setFilter] = useState<FeeStatusFilter>("all");
   const [selectedClass, setSelectedClass] = useState<string | null>(null);
   const query = useStudentFees();
-  const rows = query.data ?? [];
+  const rows = useMemo(() => query.data ?? [], [query.data]);
   const summary = useMemo(() => computeFeeSummary(rows), [rows]);
   const classes = useMemo(
     () => [...new Set(rows.map((row) => row.className))].sort(),

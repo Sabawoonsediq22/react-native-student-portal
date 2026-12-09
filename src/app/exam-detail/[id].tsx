@@ -60,7 +60,10 @@ export default function ExamDetailScreen() {
       refreshing={examsQuery.isFetching || resultQuery.isFetching}
       onRefresh={retry}
     >
-      <DetailHeader title="Exam result" onBack={() => router.back()} />
+      <DetailHeader
+        title="Exam result"
+        onBack={() => (router.canGoBack() ? router.back() : router.replace("/exams"))}
+      />
 
       {isLoading ? (
         <LoadingState label="Loading this result…" />

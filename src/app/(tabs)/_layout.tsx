@@ -5,7 +5,7 @@ import { ActivityIndicator, View } from "react-native";
 import { PushNotificationGate } from "@/components/notifications/push-notification-gate";
 import { BottomTabBar } from "@/components/ui/bottom-tab-bar";
 import { TABS } from "@/constants/tabs";
-import { getToken } from "@/lib/auth";
+import { clearSession, hasValidSession } from "@/lib/auth";
 import { brandColors } from "@/theme";
 
 export const unstable_settings = {
@@ -20,11 +20,12 @@ export default function TabsLayout() {
   useEffect(() => {
     let active = true;
 
-    getToken()
-      .then((token) => {
+    hasValidSession()
+      .then(async (valid) => {
         if (!active) return;
-        if (!token) {
-          router.replace("/login");
+        if (!valid) {
+          await clearSession().catch(() => undefined);
+          if (active) router.replace("/login");
           return;
         }
         setCheckingSession(false);

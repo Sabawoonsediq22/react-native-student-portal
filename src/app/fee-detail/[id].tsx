@@ -49,7 +49,10 @@ export default function FeeDetailScreen() {
         void query.refetch();
       }}
     >
-      <DetailHeader title="Fee details" onBack={() => router.back()} />
+      <DetailHeader
+        title="Fee details"
+        onBack={() => (router.canGoBack() ? router.back() : router.replace("/fees"))}
+      />
 
       {query.isPending ? (
         <LoadingState label="Loading this fee record…" />

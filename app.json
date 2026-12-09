@@ -1,18 +1,24 @@
 {
   "expo": {
-    "name": "mobile-app",
+    "name": "Attendly",
     "slug": "mobile-app",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/images/icons/app-icon.png",
-    "scheme": "mobileapp",
-    "userInterfaceStyle": "automatic",
+    "scheme": "attendly",
+    "userInterfaceStyle": "light",
     "ios": {
       "bundleIdentifier": "com.attendly.student",
-      "icon": "./assets/images/icons/app-icon.png"
+      "buildNumber": "1",
+      "icon": "./assets/images/icons/app-icon.png",
+      "infoPlist": {
+        "ITSAppUsesNonExemptEncryption": false
+      }
     },
     "android": {
       "package": "com.attendly.student",
+      "versionCode": 1,
+      "allowBackup": false,
       "adaptiveIcon": {
         "backgroundColor": "#039FA8",
         "foregroundImage": "./assets/images/icons/android-icon-foreground.png",
@@ -23,11 +29,22 @@
     },
     "web": {
       "output": "server",
-      "favicon": "./assets/images/icons/app-icon.png"
+      "favicon": "./assets/images/icons/app-icon.png",
+      "name": "Attendly",
+      "shortName": "Attendly",
+      "themeColor": "#039FA8",
+      "backgroundColor": "#FAFAFA"
     },
     "plugins": [
       "expo-router",
-      "expo-notifications",
+      [
+        "expo-notifications",
+        {
+          "icon": "./assets/images/icons/android-icon-monochrome.png",
+          "color": "#039FA8",
+          "defaultChannel": "default"
+        }
+      ],
       [
         "expo-splash-screen",
         {

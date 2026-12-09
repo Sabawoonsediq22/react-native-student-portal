@@ -8,7 +8,7 @@ import {
   onboardingCompletionKey,
   onboardingCompletionValue,
 } from "@/constants/onboarding";
-import { getToken } from "@/lib/auth";
+import { clearSession, hasValidSession } from "@/lib/auth";
 import { brandColors } from "@/theme";
 
 type Destination = "/onboarding" | "/login" | "/home";
@@ -36,7 +36,9 @@ export default function AppEntryScreen() {
       let signedIn = false;
       if (onboarded) {
         try {
-          signedIn = Boolean(await getToken());
+          signedIn = await hasValidSession();
+          // Drop an expired session instead of showing a broken shell.
+          if (!signedIn) await clearSession().catch(() => undefined);
         } catch {
           signedIn = false;
         }

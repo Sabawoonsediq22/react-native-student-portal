@@ -220,7 +220,12 @@ export default function HomeScreen() {
           </View>
           <View className="mb-3 flex-row items-center justify-between">
             <Text className="text-subtitle text-foreground">Next exam</Text>
-            <Pressable onPress={() => router.push("/exams")}>
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel="See all exams"
+              hitSlop={8}
+              onPress={() => router.push("/exams")}
+            >
               <Text className="text-caption font-bold text-primary">
                 See all
               </Text>

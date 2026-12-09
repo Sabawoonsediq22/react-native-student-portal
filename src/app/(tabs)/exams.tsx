@@ -29,7 +29,7 @@ export default function ExamsScreen() {
   const router = useRouter();
   const [filter, setFilter] = useState<ExamFilter>("all");
   const query = useStudentExams();
-  const exams = query.data ?? [];
+  const exams = useMemo(() => query.data ?? [], [query.data]);
   const filtered = useMemo(
     () => exams.filter((exam) => matchesExamFilter(exam, filter)),
     [exams, filter],

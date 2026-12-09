@@ -5,6 +5,13 @@
 @import "nativewind/theme";
 
 /*
+ * Attendly ships a light theme. The `dark:` utilities and the `.dark` token
+ * block stay available, but only activate when a `.dark` ancestor is
+ * explicitly added, so an OS dark-mode setting can never half-apply them.
+ */
+@custom-variant dark (&:where(.dark, .dark *));
+
+/*
  * Attendly visual tokens. Keep palette, type, and shape values here so the
  * generated NativeWind utilities and the app's global styles stay in sync.
  */

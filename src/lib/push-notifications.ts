@@ -8,14 +8,17 @@ import { brandColors } from "@/theme";
 
 const CHANNEL_ID = "default";
 
-Notifications.setNotificationHandler({
-  handleNotification: async () => ({
-    shouldShowBanner: true,
-    shouldShowList: true,
-    shouldPlaySound: true,
-    shouldSetBadge: true,
-  }),
-});
+// Push is native-only; the web build must not register a handler.
+if (Platform.OS !== "web") {
+  Notifications.setNotificationHandler({
+    handleNotification: async () => ({
+      shouldShowBanner: true,
+      shouldShowList: true,
+      shouldPlaySound: true,
+      shouldSetBadge: true,
+    }),
+  });
+}
 
 /** EAS sets this in app config; EXPO_PUBLIC_EAS_PROJECT_ID is the manual override. */
 function getProjectId(): string | null {
