@@ -23,6 +23,8 @@ export const loginText = {
   studentIdPlaceholder: "e.g. STU-000123",
   passwordLabel: "Portal Password",
   passwordPlaceholder: "Enter your password",
+  showPassword: "Show password",
+  hidePassword: "Hide password",
 
   otpTitle: "Enter the code",
   otpDescription: (email: string) => `Sent to ${email}.`,

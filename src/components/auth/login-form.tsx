@@ -4,11 +4,13 @@ import {
   IdentityTabs,
   type IdentityMethod,
 } from "@/components/auth/identity-tabs";
+import { AppIcon } from "@/components/ui/app-icon";
 import { Button } from "@/components/ui/button";
 import { OtpInput } from "@/components/ui/otp-input";
 import { TextField } from "@/components/ui/text-field";
 import { loginText } from "@/constants/auth";
 import { ApiError } from "@/lib/api";
+import { brandColors } from "@/theme";
 import { floatingShadow } from "@/theme/shadows";
 
 const OTP_LENGTH = 6;
@@ -62,6 +64,7 @@ export function LoginForm({
   const [email, setEmail] = useState("");
   const [studentId, setStudentId] = useState("");
   const [password, setPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
   const [code, setCode] = useState("");
   const [errors, setErrors] = useState<FieldErrors>({});
   const [notice, setNotice] = useState<Notice | null>(null);
@@ -182,6 +185,7 @@ export function LoginForm({
     setStep("identifier");
     setCode("");
     setPassword("");
+    setShowPassword(false);
     setErrors({});
     setNotice(null);
     setSecondsLeft(0);
@@ -311,12 +315,29 @@ export function LoginForm({
               setErrors({});
             }}
             error={errors.password}
-            secureTextEntry
+            secureTextEntry={!showPassword}
             autoCapitalize="none"
             autoComplete="current-password"
             textContentType="password"
             returnKeyType="go"
             onSubmitEditing={handleSubmit}
+            rightAccessory={
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel={
+                  showPassword ? loginText.hidePassword : loginText.showPassword
+                }
+                hitSlop={8}
+                onPress={() => setShowPassword((visible) => !visible)}
+                className="h-10 w-10 items-center justify-center rounded-full"
+              >
+                <AppIcon
+                  name={showPassword ? "eye-off" : "eye"}
+                  size={20}
+                  color={brandColors.mutedForeground}
+                />
+              </Pressable>
+            }
           />
         </View>
       )}

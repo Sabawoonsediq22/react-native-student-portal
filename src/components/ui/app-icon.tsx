@@ -10,6 +10,8 @@ import CircleExclamationPoint from "lucide-react-native/icons/circle-exclamation
 import CircleUserRound from "lucide-react-native/icons/circle-user-round";
 import CircleX from "lucide-react-native/icons/circle-x";
 import Clock from "lucide-react-native/icons/clock";
+import Eye from "lucide-react-native/icons/eye";
+import EyeOff from "lucide-react-native/icons/eye-off";
 import FileText from "lucide-react-native/icons/file-text";
 import GraduationCap from "lucide-react-native/icons/graduation-cap";
 import House from "lucide-react-native/icons/house";
@@ -40,6 +42,8 @@ const iconNames = {
   person: UserRound,
   mail: Mail,
   school: GraduationCap,
+  eye: Eye,
+  "eye-off": EyeOff,
 } as const satisfies Record<string, LucideIcon>;
 
 export type IconName = keyof typeof iconNames;

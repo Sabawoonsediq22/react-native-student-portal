@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { Text, View, type TextInputProps } from "react-native";
 import { FieldError } from "@/components/ui/field-error";
 import { Input } from "@/components/ui/input";
@@ -9,6 +9,8 @@ type TextFieldProps = TextInputProps & {
   label: string;
   /** Inline validation message; switches the field to its error style. */
   error?: string;
+  /** Optional control rendered inside the field, e.g. a password visibility toggle. */
+  rightAccessory?: ReactNode;
 };
 
 /**
@@ -18,6 +20,7 @@ type TextFieldProps = TextInputProps & {
 export function TextField({
   label,
   error,
+  rightAccessory,
   onFocus,
   onBlur,
   accessibilityHint,
@@ -58,6 +61,11 @@ export function TextField({
             onBlur?.(event);
           }}
         />
+        {rightAccessory ? (
+          <View className="ml-2 items-center justify-center">
+            {rightAccessory}
+          </View>
+        ) : null}
       </View>
 
       <FieldError message={error} />
