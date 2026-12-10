@@ -43,7 +43,7 @@
         {
           "icon": "./assets/images/icons/android-icon-monochrome.png",
           "color": "#039FA8",
-          "defaultChannel": "default"
+          "defaultChannel": "default-v2"
         }
       ],
       [

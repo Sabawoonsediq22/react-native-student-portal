@@ -11,16 +11,33 @@ export function PushNotificationGate() {
   const router = useRouter();
   const queryClient = useQueryClient();
   const handledId = useRef<string | null>(null);
+  const registeringRef = useRef(false);
   const response = Notifications.useLastNotificationResponse();
 
   useEffect(() => {
-    void registerForPushNotifications();
+    const register = async () => {
+      if (registeringRef.current) return;
+      registeringRef.current = true;
+      try {
+        const ok = await registerForPushNotifications();
+        // Retry once shortly after a failed attempt (e.g. transient network/auth timing).
+        if (!ok) {
+          setTimeout(() => {
+            void registerForPushNotifications();
+          }, 4000);
+        }
+      } finally {
+        registeringRef.current = false;
+      }
+    };
+
+    void register();
 
     // Re-register when the app returns to the foreground: the first attempt
     // may have run before the student session (or a token) was available, and
     // tokens can be rotated while the app is backgrounded.
     const appState = AppState.addEventListener("change", (state) => {
-      if (state === "active") void registerForPushNotifications();
+      if (state === "active") void register();
     });
 
     const subscription = Notifications.addNotificationReceivedListener(() => {
