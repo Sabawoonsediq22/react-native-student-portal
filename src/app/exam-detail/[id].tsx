@@ -18,6 +18,27 @@ import { ApiError } from "@/lib/api";
 import { examResultDisplay } from "@/lib/status";
 import { formatDate, formatDateRange, formatPercent } from "@/lib/utils";
 
+function formatMarks(value: string): string {
+  const parsed = Number(value);
+  if (!Number.isFinite(parsed)) return value;
+  // Show decimals only when needed (e.g. 45, 45.5, 45.25).
+  return parsed.toLocaleString(undefined, {
+    minimumFractionDigits: 0,
+    maximumFractionDigits: 2,
+  });
+}
+
+function computeTotalMarks(obtained: string, percent: string): string | null {
+  const obtainedNum = Number(obtained);
+  const percentNum = Number(percent);
+  if (!Number.isFinite(obtainedNum) || !Number.isFinite(percentNum) || percentNum <= 0) {
+    return null;
+  }
+  const total = (obtainedNum / percentNum) * 100;
+  if (!Number.isFinite(total) || total <= 0) return null;
+  return formatMarks(String(Math.round(total * 100) / 100));
+}
+
 export default function ExamDetailScreen() {
   const router = useRouter();
   const params = useLocalSearchParams<{ id: string }>();
@@ -116,9 +137,7 @@ export default function ExamDetailScreen() {
                       {formatPercent(result.percent)}
                     </Text>
                     <Text className="mt-1 text-[12px] text-muted-foreground">
-                      {result.grade
-                        ? `Grade ${result.grade}`
-                        : "Result withheld"}
+                      {result.grade ? `Grade ${result.grade}` : "Result withheld"}
                     </Text>
                     <View className="mt-3">
                       <Badge
@@ -138,19 +157,28 @@ export default function ExamDetailScreen() {
               </Card>
 
               <View className="mt-3 flex-row gap-3">
-                <MetricTile label="Obtained" value={result.obtained} />
-                <MetricTile label="Grade" value={result.grade ?? "Withheld"} />
-              </View>
-              <View className="mt-3 flex-row gap-3">
                 <MetricTile
-                  label="Sessions"
-                  value={String(result.totalSessions)}
+                  label="Obtained"
+                  value={formatMarks(result.obtained)}
                 />
                 <MetricTile
-                  label="Absent"
-                  value={String(result.absentSessions)}
+                  label="Total marks"
+                  value={computeTotalMarks(result.obtained, result.percent) ?? "—"}
                 />
               </View>
+              {result.grade ? (
+                <View className="mt-3 flex-row gap-3">
+                  <MetricTile label="Grade" value={result.grade} />
+                </View>
+              ) : null}
+              {result.absentSessions > 0 ? (
+                <View className="mt-3 flex-row gap-3">
+                  <MetricTile
+                    label="Absent sessions"
+                    value={String(result.absentSessions)}
+                  />
+                </View>
+              ) : null}
             </>
           ) : null}
 

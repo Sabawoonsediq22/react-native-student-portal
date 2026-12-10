@@ -54,7 +54,7 @@ export default function FeesScreen() {
         title="Fees"
         description="Review balances and payment records."
       />
-      <View className="mt-6">
+      <View>
         {query.isPending ? <LoadingState label="Loading your fees..." /> : null}
         {query.isError && rows.length === 0 ? (
           <ErrorState

@@ -122,7 +122,12 @@ export function formatMoney(cents: number): string {
 
 export function formatPercent(value: string): string {
   const parsed = Number(value);
-  return Number.isFinite(parsed) ? `${Math.round(parsed)}%` : "—";
+  if (!Number.isFinite(parsed)) return "—";
+  const formatted = parsed.toLocaleString(undefined, {
+    minimumFractionDigits: 0,
+    maximumFractionDigits: 2,
+  });
+  return `${formatted}%`;
 }
 
 export type AttendanceSummary = {

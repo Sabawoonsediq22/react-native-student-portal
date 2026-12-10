@@ -7,6 +7,14 @@ import {
   useWindowDimensions,
   View,
 } from "react-native";
+import { Gesture, GestureDetector, GestureHandlerRootView } from "react-native-gesture-handler";
+import Animated, {
+  runOnJS,
+  useAnimatedStyle,
+  useSharedValue,
+  withSpring,
+  withTiming,
+} from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { AppIcon } from "@/components/ui/app-icon";
 import { Card } from "@/components/ui/card";
@@ -67,10 +75,79 @@ export default function AttendanceScreen() {
   const showClassSearch = classes.length > 5;
   const sheetMaxHeight = Math.min(windowHeight * 0.8, 560);
 
-  const openClassPicker = () => {
+  const sheetTranslateY = useSharedValue(sheetMaxHeight);
+  const backdropOpacity = useSharedValue(0);
+  const dragStartY = useSharedValue(0);
+
+  const animateOpen = () => {
     setClassSearch("");
+    sheetTranslateY.value = sheetMaxHeight;
+    backdropOpacity.value = 0;
     setClassPickerOpen(true);
+    // Start from bottom on next frame so the open always feels like a bottom sheet.
+    requestAnimationFrame(() => {
+      sheetTranslateY.value = withSpring(0, {
+        damping: 28,
+        stiffness: 320,
+        mass: 0.9,
+        overshootClamping: true,
+      });
+      backdropOpacity.value = withTiming(1, { duration: 180 });
+    });
   };
+
+  const finishClose = () => {
+    setClassPickerOpen(false);
+  };
+
+  const animateClose = () => {
+    backdropOpacity.value = withTiming(0, { duration: 160 });
+    sheetTranslateY.value = withTiming(
+      sheetMaxHeight,
+      { duration: 220 },
+      (finished) => {
+        if (finished) runOnJS(finishClose)();
+      },
+    );
+  };
+
+  const panGesture = Gesture.Pan()
+    .onBegin(() => {
+      dragStartY.value = sheetTranslateY.value;
+    })
+    .onUpdate((event) => {
+      const next = dragStartY.value + event.translationY;
+      sheetTranslateY.value = Math.max(0, next);
+    })
+    .onEnd((event) => {
+      const shouldClose =
+        sheetTranslateY.value > sheetMaxHeight * 0.28 || event.velocityY > 900;
+      if (shouldClose) {
+        backdropOpacity.value = withTiming(0, { duration: 160 });
+        sheetTranslateY.value = withTiming(
+          sheetMaxHeight,
+          { duration: 200 },
+          (finished) => {
+            if (finished) runOnJS(finishClose)();
+          },
+        );
+      } else {
+        sheetTranslateY.value = withSpring(0, {
+          damping: 28,
+          stiffness: 320,
+          mass: 0.9,
+          overshootClamping: true,
+        });
+      }
+    });
+
+  const sheetStyle = useAnimatedStyle(() => ({
+    transform: [{ translateY: sheetTranslateY.value }],
+  }));
+
+  const backdropStyle = useAnimatedStyle(() => ({
+    opacity: backdropOpacity.value,
+  }));
 
   return (
     <Screen
@@ -106,7 +183,7 @@ export default function AttendanceScreen() {
             accessibilityRole="button"
             accessibilityLabel={`Choose class. Selected: ${selectedClass.name}`}
             accessibilityState={{ expanded: classPickerOpen }}
-            onPress={openClassPicker}
+            onPress={animateOpen}
             className="min-h-[56px] flex-row items-center gap-3 rounded-2xl border border-border bg-card px-4"
           >
             <View className="h-9 w-9 items-center justify-center rounded-full bg-primary-soft">
@@ -133,115 +210,135 @@ export default function AttendanceScreen() {
           <Modal
             visible={classPickerOpen}
             transparent
-            animationType="fade"
+            animationType="none"
             statusBarTranslucent
-            onRequestClose={() => setClassPickerOpen(false)}
+            onRequestClose={animateClose}
           >
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel="Close class picker"
-              onPress={() => setClassPickerOpen(false)}
-              className="flex-1 justify-end bg-black/40"
-            >
-              <Pressable
-                accessibilityViewIsModal
-                onPress={(event) => event.stopPropagation()}
-                className="w-full rounded-t-3xl bg-card"
-                style={{ maxHeight: sheetMaxHeight }}
-              >
-                <View className="items-center pb-1 pt-3">
-                  <View className="h-1.5 w-10 rounded-full bg-border" />
-                </View>
-
-                <View className="flex-row items-start justify-between gap-3 px-5 pb-3 pt-2">
-                  <View className="flex-1">
-                    <Text className="text-subtitle text-foreground">
-                      Select a class
-                    </Text>
-                    <Text className="mt-0.5 text-caption text-muted-foreground">
-                      {classes.length}{" "}
-                      {classes.length === 1 ? "class" : "classes"} available
-                    </Text>
-                  </View>
+            <GestureHandlerRootView style={{ flex: 1 }}>
+              <View style={{ flex: 1, justifyContent: "flex-end" }}>
+                <Animated.View
+                  style={[
+                    {
+                      position: "absolute",
+                      top: 0,
+                      right: 0,
+                      bottom: 0,
+                      left: 0,
+                      backgroundColor: "rgba(0,0,0,0.4)",
+                    },
+                    backdropStyle,
+                  ]}
+                >
                   <Pressable
                     accessibilityRole="button"
                     accessibilityLabel="Close class picker"
-                    hitSlop={8}
-                    onPress={() => setClassPickerOpen(false)}
-                    className="h-9 w-9 items-center justify-center rounded-full bg-secondary"
-                  >
-                    <AppIcon
-                      name="close"
-                      size={17}
-                      color={brandColors.mutedForeground}
-                    />
-                  </Pressable>
-                </View>
+                    onPress={animateClose}
+                    style={{ flex: 1 }}
+                  />
+                </Animated.View>
 
-                {showClassSearch ? (
-                  <View className="px-5 pb-3">
-                    <SearchField
-                      value={classSearch}
-                      onChangeText={setClassSearch}
-                      placeholder="Search classes"
-                      accessibilityLabel="Search classes"
-                    />
-                  </View>
-                ) : null}
+                <Animated.View
+                  className="w-full overflow-hidden rounded-t-3xl bg-card"
+                  style={[{ maxHeight: sheetMaxHeight }, sheetStyle]}
+                >
+                  <GestureDetector gesture={panGesture}>
+                    <Animated.View>
+                      <View className="items-center pb-1 pt-3">
+                        <View className="h-1.5 w-10 rounded-full bg-border" />
+                      </View>
 
-                <FlatList
-                  data={filteredClasses}
-                  keyExtractor={(item) => item.id}
-                  style={{ flexShrink: 1 }}
-                  contentContainerStyle={{
-                    gap: 4,
-                    paddingHorizontal: 20,
-                    paddingBottom: insets.bottom + 20,
-                  }}
-                  keyboardShouldPersistTaps="handled"
-                  showsVerticalScrollIndicator={false}
-                  ListEmptyComponent={
-                    <Text className="py-8 text-center text-caption text-muted-foreground">
-                      {`No classes match "${classSearch.trim()}".`}
-                    </Text>
-                  }
-                  renderItem={({ item }) => {
-                    const isSelected = item.id === selectedClass.id;
-                    return (
-                      <Pressable
-                        accessibilityRole="radio"
-                        accessibilityLabel={item.name}
-                        accessibilityState={{ selected: isSelected }}
-                        onPress={() => {
-                          setSelectedClassId(item.id);
-                          setClassPickerOpen(false);
-                        }}
-                        className={`min-h-[52px] flex-row items-center justify-between gap-3 rounded-xl px-3.5 py-3 ${
-                          isSelected ? "bg-primary-soft" : ""
-                        }`}
-                      >
-                        <Text
-                          className={`flex-1 text-body ${
-                            isSelected
-                              ? "font-bold text-primary"
-                              : "text-foreground"
+                      <View className="flex-row items-start justify-between gap-3 px-5 pb-3 pt-2">
+                        <View className="flex-1">
+                          <Text className="text-subtitle text-foreground">
+                            Select a class
+                          </Text>
+                          <Text className="mt-0.5 text-caption text-muted-foreground">
+                            {classes.length}{" "}
+                            {classes.length === 1 ? "class" : "classes"} available
+                          </Text>
+                        </View>
+                        <Pressable
+                          accessibilityRole="button"
+                          accessibilityLabel="Close class picker"
+                          hitSlop={8}
+                          onPress={animateClose}
+                          className="h-9 w-9 items-center justify-center rounded-full bg-secondary"
+                        >
+                          <AppIcon
+                            name="close"
+                            size={17}
+                            color={brandColors.mutedForeground}
+                          />
+                        </Pressable>
+                      </View>
+                    </Animated.View>
+                  </GestureDetector>
+
+                  {showClassSearch ? (
+                    <View className="px-5 pb-3">
+                      <SearchField
+                        value={classSearch}
+                        onChangeText={setClassSearch}
+                        placeholder="Search classes"
+                        accessibilityLabel="Search classes"
+                      />
+                    </View>
+                  ) : null}
+
+                  <FlatList
+                    data={filteredClasses}
+                    keyExtractor={(item) => item.id}
+                    style={{ flexShrink: 1 }}
+                    contentContainerStyle={{
+                      gap: 4,
+                      paddingHorizontal: 20,
+                      paddingBottom: insets.bottom + 20,
+                    }}
+                    keyboardShouldPersistTaps="handled"
+                    showsVerticalScrollIndicator={false}
+                    ListEmptyComponent={
+                      <Text className="py-8 text-center text-caption text-muted-foreground">
+                        {`No classes match "${classSearch.trim()}".`}
+                      </Text>
+                    }
+                    renderItem={({ item }) => {
+                      const isSelected = item.id === selectedClass.id;
+                      return (
+                        <Pressable
+                          accessibilityRole="radio"
+                          accessibilityLabel={item.name}
+                          accessibilityState={{ selected: isSelected }}
+                          onPress={() => {
+                            setSelectedClassId(item.id);
+                            animateClose();
+                          }}
+                          className={`min-h-[52px] flex-row items-center justify-between gap-3 rounded-xl px-3.5 py-3 ${
+                            isSelected ? "bg-primary-soft" : ""
                           }`}
                         >
-                          {item.name}
-                        </Text>
-                        {isSelected ? (
-                          <AppIcon
-                            name="check"
-                            size={18}
-                            color={brandColors.primary}
-                          />
-                        ) : null}
-                      </Pressable>
-                    );
-                  }}
-                />
-              </Pressable>
-            </Pressable>
+                          <Text
+                            className={`flex-1 text-body ${
+                              isSelected
+                                ? "font-bold text-primary"
+                                : "text-foreground"
+                            }`}
+                          >
+                            {item.name}
+                          </Text>
+                          {isSelected ? (
+                            <AppIcon
+                              name="check"
+                              size={18}
+                              color={brandColors.primary}
+                            />
+                          ) : null}
+                        </Pressable>
+                      );
+                    }}
+                  />
+                </Animated.View>
+              </View>
+            </GestureHandlerRootView>
           </Modal>
         </>
       ) : null}

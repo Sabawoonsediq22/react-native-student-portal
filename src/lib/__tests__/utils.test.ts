@@ -133,7 +133,8 @@ describe("money helpers", () => {
   });
 
   it("formats percentages and rejects invalid values", () => {
-    expect(formatPercent("87.5")).toBe("88%");
+    expect(formatPercent("87.5")).toBe("87.5%");
+    expect(formatPercent("83.333")).toBe("83.33%");
     expect(formatPercent("0")).toBe("0%");
     expect(formatPercent("nope")).toBe("—");
   });
