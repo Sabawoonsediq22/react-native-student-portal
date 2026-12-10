@@ -2,7 +2,8 @@ name: EAS Build Android (APK + AAB)
 
 on:
   push:
-    branches: [main, master]
+    tags:
+      - 'v*'
   workflow_dispatch:
 
 concurrency:
