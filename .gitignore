@@ -43,3 +43,6 @@ example
 /android
 # Expo export check output
 .expo-export-*/
+
+# Firebase admin SDK credentials (secret - never commit)
+google-services.json

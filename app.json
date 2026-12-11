@@ -18,6 +18,7 @@
     },
     "android": {
       "package": "com.attendly.student",
+      "googleServicesFile": "./google-services.json",
       "versionCode": 2,
       "allowBackup": false,
       "adaptiveIcon": {

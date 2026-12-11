@@ -2,7 +2,8 @@ import { useEffect, useRef } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "expo-router";
 import * as Notifications from "expo-notifications";
-import { AppState } from "react-native";
+import { AppState, Platform } from "react-native";
+import { registerPushToken } from "@/lib/api";
 import { registerForPushNotifications } from "@/lib/push-notifications";
 import { pushNotificationDataSchema } from "@/lib/validation";
 
@@ -40,14 +41,25 @@ export function PushNotificationGate() {
       if (state === "active") void register();
     });
 
-    const subscription = Notifications.addNotificationReceivedListener(() => {
+    const receivedSubscription = Notifications.addNotificationReceivedListener(() => {
       // A push means server data changed: refresh every student query so the
       // screen behind the notification is already current when opened.
       void queryClient.invalidateQueries({ queryKey: ["student"] });
     });
 
+    const tokenSubscription =
+      Platform.OS === "ios" || Platform.OS === "android"
+        ? Notifications.addPushTokenListener((token) => {
+            const platform = Platform.OS === "ios" ? "ios" : "android";
+            void registerPushToken({ token: token.data, platform }).catch(
+              () => undefined,
+            );
+          })
+        : null;
+
     return () => {
-      subscription.remove();
+      receivedSubscription.remove();
+      tokenSubscription?.remove();
       appState.remove();
     };
   }, [queryClient]);
