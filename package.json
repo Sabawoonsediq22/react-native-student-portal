@@ -71,7 +71,8 @@
     "lint": "expo lint",
     "test": "jest",
     "test:ci": "jest --ci",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "eas-build-pre-install": "node -e \"const fs=require('fs');const p=process.env.GOOGLE_SERVICES_JSON;if(p&&fs.existsSync(p)){fs.copyFileSync(p,'google-services.json');console.log('google-services.json restored from EAS env');}\""
   },
   "private": true
 }
